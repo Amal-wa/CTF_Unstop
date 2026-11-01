@@ -1,9 +1,12 @@
-"""Engraved / scratchboard-style thumbnail (B&W + cyan only). usage: thumbnail.py <shark_layer.png> <fonts_dir> <out.png>"""
+"""Engraved / scratchboard-style thumbnail (B&W + cyan only).
+usage: thumbnail.py <shark_layer.png> <fonts_dir> <out.png> [white line] [cyan line]"""
 import sys, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 SHARK, FONTS, OUT = sys.argv[1:4]
+LINE1 = sys.argv[4] if len(sys.argv) > 4 else "IT'S IN"
+LINE2 = sys.argv[5] if len(sys.argv) > 5 else "THE RIVER.."
 W, H = 1280, 720
 CYAN = (32, 240, 236)
 y, x = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -74,7 +77,7 @@ for da in (2.5, -2.5):
 
 # ---- text (heavy condensed)
 f = ImageFont.truetype(f"{FONTS}/Anton-Regular.ttf", 112)
-for txt, pos, col in [("IT'S IN", (46, 26), (242, 242, 242)), ("THE RIVER..", (46, 150), CYAN)]:
+for txt, pos, col in [(LINE1, (46, 26), (242, 242, 242)), (LINE2, (46, 150), CYAN)]:
     d.text(pos, txt, font=f, fill=col, stroke_width=6, stroke_fill=(0, 0, 0))
 im.save(OUT)
 print("saved", OUT)
