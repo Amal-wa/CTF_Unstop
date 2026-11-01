@@ -12,3 +12,9 @@ analysis/strip_label.png
 analysis/scenes.txt
 analysis/events.txt
 analysis/transcribe.log
+video/node_modules/
+video/out/
+audio_out/
+video/public/footage/*.mp4
+HADAL_bullshark.mp4
+qa/

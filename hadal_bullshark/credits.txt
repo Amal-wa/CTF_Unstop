@@ -1,0 +1,39 @@
+HADAL — "Why You'd Never Want To Meet A Bull Shark" — credits & licenses
+=========================================================================
+
+NARRATION
+- voice.mp3 — ElevenLabs narration supplied by the channel owner.
+
+MUSIC (all original, generated in code for this video — no third-party samples, no Content ID)
+- Track A "Tension"    (S01–S15, S26–S31, S38–S43) — tools/audio.py track_A: sub drone, dark pad, 70 BPM soft pulse, distant sonar pings.
+- Track B "Journey"    (S16–S25)                  — tools/audio.py track_B: D-lydian pad, soft low plucks at 72 BPM.
+- Track C "History"    (S32–S37)                  — tools/audio.py track_C: sparse low piano, vinyl crackle, low-passed.
+- Track D "Reflection" (S44–S54)                  — tools/audio.py track_D: warm add9 pad, soft pentatonic piano (+2 dB).
+  Author: HADAL (generated). License: owned by the channel.
+
+SOUND EFFECTS (all original, synthesized in tools/audio.py — bump, heartbeat, sonar, whoosh, strike, thud, tick,
+splash, jaw, golf, paper, bubbles, water rush). Cue list with times: audio_out/sfx_cues.txt.
+  Author: HADAL (generated). License: owned by the channel.
+
+REAL FOOTAGE
+- None in this render. Pixabay / Pexels / Wikimedia Commons were not reachable from the build environment,
+  so the 5 footage slots (S06, S10, S17, S21, S48) currently show flat animated stand-ins.
+  When clips are added (see README.md → "Adding real footage"), list each one here:
+  slot | file | source URL | author | license
+
+FONTS (SIL Open Font License 1.1)
+- Archivo Black — Omnibus-Type
+- Poppins — Indian Type Foundry
+- Anton — Vernon Adams (thumbnail)
+- Old Standard TT — Alexey Kryukov
+- Noto Sans Math — Google
+  License texts: video/public/fonts/OFL-*.txt
+
+MAP DATA
+- Natural Earth (naturalearthdata.com) — public domain. Countries, rivers, lakes, coastline.
+
+SOFTWARE
+- Remotion (rendering), ffmpeg, faster-whisper (transcription), NumPy/SciPy (audio synthesis).
+
+Note on Remotion licensing: Remotion is free for individuals and companies with ≤3 employees; larger
+organisations need a company license (remotion.dev/license).
