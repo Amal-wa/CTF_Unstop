@@ -1,12 +1,12 @@
 # CTF_Unstop — CTF Write-ups
 
-![Challenges](https://img.shields.io/badge/challenges-10-blue)
+![Challenges](https://img.shields.io/badge/challenges-11-blue)
 ![Solved](https://img.shields.io/badge/solved-8-brightgreen)
-![Partial](https://img.shields.io/badge/partial-2-orange)
-![Focus](https://img.shields.io/badge/focus-forensics%20%7C%20reversing%20%7C%20network-informational)
+![Partial](https://img.shields.io/badge/partial-3-orange)
+![Focus](https://img.shields.io/badge/focus-forensics%20%7C%20reversing%20%7C%20network%20%7C%20web-informational)
 
 Write-ups from the **Blackout CTF** ([ctfstart.nexploit.in](https://ctfstart.nexploit.in/)), flag formats `nex{}` / `SSCIT{}`.
-Each write-up explains **how** the challenge was solved, **why** it works, and what it teaches — including the two challenges I could not fully close, with the reason documented.
+Each write-up explains **how** the challenge was solved, **why** it works, and what it teaches — including the three challenges I could not fully close, with the reason documented.
 
 ## Challenges
 
@@ -14,6 +14,7 @@ Each write-up explains **how** the challenge was solved, **why** it works, and w
 |---|---|---|---|---|
 | [Fragmented](network-forensics/fragmented/) | Network forensics | 250 | tshark, TLS 1.3 forward-secrecy analysis | ⚠️ 2/3 |
 | [Feed Me](reverse-engineering/feed-me/) | Android reversing | 200 | JNI native lib, x86-64 disasm, Unicorn emulation | ⚠️ Value recovered |
+| [Source of all Problems](web/source-of-all-problems/) | Web | 100 | Flag split across HTML, JS, CSS and images | ⚠️ 6/8 |
 | [Osama's Obscured Secrets](forensics/osamas-obscured-secrets/) | Forensics | 150 | DOCX internals (`docProps/core.xml`) | ✅ |
 | [Burning Inside](forensics/burning-inside/) | Forensics | 100 | EXIF + Base32/Base64 | ✅ |
 | [Flag](forensics/flag/) | Forensics | 100 | XMP metadata leak behind visual redaction | ✅ |
@@ -26,6 +27,7 @@ Each write-up explains **how** the challenge was solved, **why** it works, and w
 ## Skills shown
 
 - **Network forensics** — protocol triage with `tshark`, HTTP/DNS exfiltration, TLS 1.3 handshake analysis, forward secrecy limits.
+- **Web** — mapping every resource a page loads (HTML, JS, CSS, `url()` assets), hidden content in comments and images, PowerShell web recon.
 - **Reverse engineering** — APK unpacking, smali, JNI native libraries, x86-64 disassembly, CPU emulation with Unicorn, dynamic tracing with `ltrace`.
 - **Digital forensics** — EXIF/XMP metadata, Office (OOXML) internals, byte-level encoding analysis.
 - **Cryptography & steganography** — Morse hidden in audio (signal analysis), steghide, wordlist cracking, Base32/Base64/binary/leetspeak recognition.
@@ -41,7 +43,7 @@ Each write-up explains **how** the challenge was solved, **why** it works, and w
 
 ## Toolbox
 
-`tshark` · Wireshark · `exiftool` · `binwalk` · `strings` · `sox` · `multimon-ng` · `steghide` · `stegseek` · CyberChef · `ltrace` · `objdump` · `nm` · `apktool` · `jadx` · radare2 · Unicorn Engine · Python
+`tshark` · Wireshark · `exiftool` · `binwalk` · `strings` · `sox` · `multimon-ng` · `steghide` · `stegseek` · CyberChef · `ltrace` · `objdump` · `nm` · `apktool` · `jadx` · radare2 · Unicorn Engine · PowerShell · Python
 
 ## Author
 
