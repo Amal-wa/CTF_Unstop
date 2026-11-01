@@ -65,28 +65,53 @@ export const BullShark: React.FC<CreatureProps & { mouthOpen?: number; eyeGlow?:
       <path d={BS_DORSAL2} fill={body} />
       <path d={BS_ANAL} fill={body} />
       <path d={BS_DORSAL} fill={body} />
-      <path d={BS_BODY} fill={body} />
-      <g clipPath={`url(#bc${id})`}>
-        <rect x={140} y={150} width={880} height={220} fill={`url(#bg${id})`} />
-        <rect x={140} y={40} width={880} height={330} fill={`url(#str${id})`} />
-        <rect x={140} y={40} width={880} height={330} fill={`url(#sh${id})`} />
-      </g>
-      {mouthOpen > 0 && (() => {
-        const o = mouthOpen * 70;
-        const teeth = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-          const x = 950 - i * 15;
-          const y = 224 + i * 3.4;
-          return `M${x},${y} L${x - 6},${y + 14} L${x - 12},${y + 1} Z`;
-        }).join(" ");
+      {(() => {
+        const layer = (
+          <>
+            <path d={BS_BODY} fill={body} />
+            <g clipPath={`url(#bc${id})`}>
+              <rect x={140} y={150} width={880} height={220} fill={`url(#bg${id})`} />
+              <rect x={140} y={40} width={880} height={330} fill={`url(#str${id})`} />
+              <rect x={140} y={40} width={880} height={330} fill={`url(#sh${id})`} />
+            </g>
+            <path d={BS_TOP} fill="none" stroke={C.rim} strokeWidth={4} opacity={0.5} />
+          </>
+        );
+        if (mouthOpen <= 0.001) return layer;
+        // jaw anatomy: cut line from the hinge H (behind the eye, low) to F under the snout; lower jaw pivots on H
+        const H = [842, 252], F = [964, 214];
+        const ang = mouthOpen * 24;
+        const r = (ang * Math.PI) / 180;
+        const rot = (p: number[]) => [H[0] + (p[0] - H[0]) * Math.cos(r) - (p[1] - H[1]) * Math.sin(r), H[1] + (p[0] - H[0]) * Math.sin(r) + (p[1] - H[1]) * Math.cos(r)];
+        const F2 = rot(F);
+        const along = (P: number[], Q: number[], k: number) => [P[0] + (Q[0] - P[0]) * k, P[1] + (Q[1] - P[1]) * k];
+        const tooth = (P: number[], Q: number[], k: number, size: number, dir: number, narrow = false) => {
+          const [bx, by] = along(P, Q, k);
+          const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy);
+          const ux = dx / L, uy = dy / L; // along the jaw
+          const nx = -uy * dir, ny = ux * dir; // into the gap
+          const w = narrow ? size * 0.35 : size * 0.55;
+          return `M${bx - ux * w},${by - uy * w} L${bx + nx * size - ux * size * 0.15},${by + ny * size - uy * size * 0.15} L${bx + ux * w},${by + uy * w} Z`;
+        };
+        const up = [0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.81].map((k, i) => tooth(F, H, k, 17 - i * 1.3, -1)).join(" ");
+        const lo = [0.14, 0.27, 0.4, 0.53, 0.66, 0.78].map((k, i) => tooth(F2, H, k, 15 - i * 1.2, 1, true)).join(" ");
         return (
-          <g>
-            <path d={`M982,212 C944,238 900,246 850,248 L852,${252 + o} C900,${258 + o * 0.8} 950,${240 + o * 0.5} 982,212 Z`} fill="#140C0C" />
-            <path d={teeth} fill="#E8E4DA" />
-            <path d={`M984,214 C952,${240 + o * 0.5} 900,${258 + o * 0.8} 852,${252 + o}`} stroke={bel} strokeWidth={14} fill="none" strokeLinecap="round" />
-          </g>
+          <>
+            <defs>
+              <clipPath id={`ju${id}`}><path d={`M-100,-300 L1300,-300 L1300,110 L${H[0]},${H[1]} L${H[0]},700 L-100,700 Z`} /></clipPath>
+              <clipPath id={`jl${id}`}><path d={`M${H[0]},${H[1]} L1300,110 L1300,700 L${H[0]},700 Z`} /></clipPath>
+            </defs>
+            <path d={`M${H[0]},${H[1]} L${F[0] + 8},${F[1] - 3} Q${(F[0] + F2[0]) / 2 + 16},${(F[1] + F2[1]) / 2} ${F2[0] + 8},${F2[1] + 2} Z`} fill="#140D0E" />
+            <path d={`M${H[0] + 10},${H[1] - 2} L${F[0]},${F[1]} L${F2[0]},${F2[1]} Z`} fill="#3A2628" opacity={0.55} />
+            <g clipPath={`url(#ju${id})`}>{layer}</g>
+            <g transform={`rotate(${ang} ${H[0]} ${H[1]})`}>
+              <g clipPath={`url(#jl${id})`}>{layer}</g>
+            </g>
+            <path d={up} fill="#ECE8DE" />
+            <path d={lo} fill="#DAD5CA" />
+          </>
         );
       })()}
-      <path d={BS_TOP} fill="none" stroke={C.rim} strokeWidth={4} opacity={0.5} />
       <g transform={`rotate(${pec} 770 268)`}>
         <path d={BS_PEC} fill={body} />
         <path d={BS_PEC} fill="#000" opacity="0.18" />
@@ -95,7 +120,7 @@ export const BullShark: React.FC<CreatureProps & { mouthOpen?: number; eyeGlow?:
       {[0, 1, 2, 3, 4].map((i) => (
         <path key={i} d={`M${812 - i * 16},${146 + i * 2} C${804 - i * 16},${180} ${804 - i * 16},${214} ${810 - i * 16},${240 - i * 2}`} stroke="#000" strokeOpacity={0.22} strokeWidth={3} fill="none" />
       ))}
-      <path d="M966,222 C944,236 912,242 884,240" stroke="#000" strokeOpacity={0.3} strokeWidth={3} fill="none" />
+      {mouthOpen <= 0.001 && <path d="M966,222 C944,236 912,242 884,240" stroke="#000" strokeOpacity={0.3} strokeWidth={3} fill="none" />}
       <circle cx={908} cy={150} r={7} fill="#0A0C0D" />
       <circle cx={910} cy={148} r={2} fill="#fff" opacity={0.5} />
     </g>

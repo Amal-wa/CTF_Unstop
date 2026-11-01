@@ -75,8 +75,7 @@ export const S54: React.FC = () => {
         style={{
           position: "absolute", left: 117, top: 318, transform: "translateY(-50%)", fontFamily: FONT.head, fontSize: 68, letterSpacing: "0.04em",
           opacity: prog(t, t1, 0.25),
-          background: `linear-gradient(90deg, #8A8D8A ${-40 + shim * 140}%, ${C.white} ${shim * 140}%)`,
-          WebkitBackgroundClip: "text", color: "transparent",
+          color: shim < 1 ? `rgb(${Math.round(138 + (238 - 138) * shim)},${Math.round(141 + (234 - 141) * shim)},${Math.round(138 + (224 - 138) * shim)})` : C.white,
         }}
       >
         THANKS FOR WATCHING

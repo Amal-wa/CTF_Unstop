@@ -464,7 +464,7 @@ export const S24: React.FC = () => {
   const lake = { x: 1220, y: 560 };
   return (
     <AbsoluteFill style={{ background: "#3E5232" }}>
-      <Camera from={1} to={1.1} dur={dur} ox={lake.x} oy={lake.y}>
+      <Camera from={1} to={1.22} dur={dur} ox={lake.x} oy={lake.y} dx={-60} dy={-20}>
         <Svg>
           <rect width={1920} height={1080} fill="#3E5232" />
           <path d="M900,180 C1200,120 1600,220 1700,420 C1800,640 1600,900 1250,940 C980,970 820,760 860,520 C880,380 820,240 900,180 Z" fill="#577347" />
@@ -472,13 +472,19 @@ export const S24: React.FC = () => {
           <ellipse cx={lake.x} cy={lake.y} rx={210} ry={130} fill="#4A4630" stroke="#C9B07A" strokeWidth={4} strokeOpacity={0.4} />
           <path d="M-50,-50 C200,200 160,500 360,700 C520,860 480,1000 560,1150 L300,1150 C240,1000 260,880 120,720 C-40,540 -40,200 -200,-50 Z" fill="#5B4528" />
           <path d="M-50,-50 C200,200 160,500 360,700 C520,860 480,1000 560,1150 L300,1150 C240,1000 260,880 120,720 C-40,540 -40,200 -200,-50 Z" fill="#6B5534" transform="translate(30,0) scale(0.97)" />
-          <rect width={1920} height={1080} fill="#6B5534" opacity={flood * 0.8} />
+          <rect width={1920} height={1080} fill="#5A4528" opacity={flood * 0.75} />
+          {flood > 0.05 &&
+            Array.from({ length: 26 }).map((_, i) => {
+              const yy = 60 + i * 40;
+              const off = ((t * (120 + (i % 5) * 30) + i * 173) % 2400) - 300;
+              return <path key={i} d={`M${off},${yy} q 60,-12 120,0 t 120,0`} stroke="#D9C08A" strokeWidth={5} fill="none" opacity={0.6 * flood} />;
+            })}
           {[0, 1, 2].map((i) => {
             const sx = range(t, [y96 + 0.8 + i * 0.3, down], [240 + i * 30, lake.x - 80 + i * 70], easeInOut);
             const sy = range(t, [y96 + 0.8 + i * 0.3, down], [500 + i * 90, lake.y - 40 + i * 40], easeInOut);
             const circ = t > down ? (t - down) * 0.8 + i * 2 : 0;
             return (
-              <SharkTop key={i} x={t > down ? lake.x + Math.cos(circ) * 120 : sx} y={t > down ? lake.y + Math.sin(circ) * 60 : sy} s={0.28} rot={t > down ? (circ * 180) / Math.PI + 90 : 10} opacity={t > y96 + 0.6 ? 1 : 0} />
+              <SharkTop key={i} x={t > down ? lake.x + Math.cos(circ) * 120 : sx} y={t > down ? lake.y + Math.sin(circ) * 60 : sy} s={0.38} color="#8E959A" rot={t > down ? (circ * 180) / Math.PI + 90 : 10} opacity={t > y96 + 0.6 ? 1 : 0} />
             );
           })}
         </Svg>
