@@ -1,0 +1,18 @@
+[
+ {"id":"coach",   "voice":"am_onyx",    "speed":1.05, "text":"Listen. Nobody is coming to save you.", "hot":["Nobody","save"]},
+ {"id":"runner",  "voice":"af_nicole",  "speed":1.08, "text":"Every single morning, you get a choice.", "hot":["choice."]},
+ {"id":"elder",   "voice":"bm_george",  "speed":1.0,  "text":"Comfort is the quiet killer of dreams.", "hot":["Comfort","killer"]},
+ {"id":"nurse",   "voice":"af_bella",   "speed":1.1,  "text":"You don't need more time. You need more focus.", "hot":["time.","focus."]},
+ {"id":"lifter",  "voice":"am_fenrir",  "speed":1.05, "text":"You're tired? Good. That means you're working.", "hot":["Good.","working."]},
+ {"id":"sprinter","voice":"am_michael", "speed":1.1,  "text":"Don't stop when it hurts. Stop when it's done.", "hot":["hurts.","done."]},
+ {"id":"boxer",   "voice":"af_heart",   "speed":1.05, "text":"Fall down seven times. Stand up eight.", "hot":["Stand","eight."]},
+ {"id":"founder", "voice":"am_puck",    "speed":1.1,  "text":"They laughed at me. Now they ask me how I did it.", "hot":["laughed","how"]},
+ {"id":"artist",  "voice":"bm_lewis",   "speed":1.05, "text":"Your only competition is who you were yesterday.", "hot":["competition","yesterday."]},
+ {"id":"chef",    "voice":"af_nova",    "speed":1.05, "text":"Small steps. Every day. That's the whole secret.", "hot":["Every","secret."]},
+ {"id":"dancer",  "voice":"bf_emma",    "speed":1.05, "text":"Discipline will take you where motivation never could.", "hot":["Discipline","never"]},
+ {"id":"veteran", "voice":"am_eric",    "speed":1.05, "text":"Doubt has killed more dreams than failure ever did.", "hot":["Doubt","failure"]},
+ {"id":"student", "voice":"am_adam",    "speed":1.1,  "text":"Stop waiting for the perfect moment.", "hot":["Stop","perfect"]},
+ {"id":"climber", "voice":"af_sarah",   "speed":1.05, "text":"Take the moment, and make it perfect.", "hot":["Take","perfect."]},
+ {"id":"grandma", "voice":"bf_isabella","speed":1.0,  "text":"Become the person your younger self would be proud of.", "hot":["Become","proud"]},
+ {"id":"coach2",  "voice":"am_onyx",    "speed":1.08, "text":"This is your life. Your time. Your move. Go!", "hot":["life.","move.","Go!"]}
+]
