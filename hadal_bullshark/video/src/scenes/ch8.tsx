@@ -62,7 +62,7 @@ export const S54: React.FC = () => {
   const { t, at } = useScene();
   const t1 = at("thanks");
   const t2 = at("creature");
-  const t3 = at("watch", 2);
+  const t3 = at("read") + 1.2;
   const shim = range(t, [t1, t1 + 1.2], [0, 1]);
   const hasLogo = Boolean((footage as Record<string, unknown>)["__logo"]);
   return (

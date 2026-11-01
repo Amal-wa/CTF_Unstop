@@ -20,6 +20,10 @@ New-Item -ItemType Directory -Force input | Out-Null
 Copy-Item C:\path\to\voice.mp3 input\voice.mp3
 ffmpeg -y -i input\voice.mp3 -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -ac 1 input\voice_norm.wav
 
+# 1b. the closing line "And if you want another one like this, watch this next." is cut from the narration
+#     (cut at 462.165 s, in silence, 30 ms fade); the build uses input\voice_trimmed.wav
+python -c "import soundfile as sf; x,sr=sf.read('input/voice_norm.wav'); c=int(462.165*sr); f=int(0.03*sr); import numpy as np; x[c-f:c]*=np.linspace(1,0,f); x[c:]=0; sf.write('input/voice_trimmed.wav',x,sr,subtype='PCM_16')"
+
 # 2. (only if the narration changed) transcribe + match scene cues
 pip install faster-whisper numpy scipy soundfile pillow
 ffmpeg -y -i input\voice_norm.wav -ar 16000 analysis\voice16k.wav
@@ -28,7 +32,7 @@ python tools\timing.py analysis\voice_words.json analysis\scene_timing.json
 python tools\check_triggers.py video\src\timing.json video\src\scenes
 
 # 3. audio (original music + SFX + mix), then master to -15 LUFS / -1.5 dBTP
-python tools\audio.py video\src\timing.json input\voice_norm.wav audio_out
+python tools\audio.py video\src\timing.json input\voice_trimmed.wav audio_out
 ffmpeg -y -i audio_out\mix_raw.wav -af "loudnorm=I=-15:TP=-1.5:LRA=11,alimiter=limit=0.82:level=false" -ar 48000 audio_out\mix_master.wav
 
 # 4. video
