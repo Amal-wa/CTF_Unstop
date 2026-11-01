@@ -2,7 +2,7 @@
 
 | Category | Points | Status | Skills |
 |---|---|---|---|
-| Forensics / Audio | 50 | ✅ Solved | Signal analysis, Morse decoding, Python |
+| Cryptography / Steganography (audio) | 50 | ✅ Solved | Signal analysis, Morse decoding, Python |
 
 **TL;DR** — A WAV file hides Morse code with non-standard timing that breaks automatic decoders. Measuring the real pulse lengths in Python recovers the message.
 

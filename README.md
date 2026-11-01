@@ -18,7 +18,7 @@ Each write-up explains **how** the challenge was solved, **why** it works, and w
 | [Burning Inside](forensics/burning-inside/) | Forensics | 100 | EXIF + Base32/Base64 | ✅ |
 | [Flag](forensics/flag/) | Forensics | 100 | XMP metadata leak behind visual redaction | ✅ |
 | [Bitwise Mystery](forensics/bitwise-mystery/) | Forensics | 100 | UTF-8 bytes, `>> 1` bit shift | ✅ |
-| [Encrypted Echoes](forensics/encrypted-echoes/) | Audio forensics | 50 | Custom-timing Morse decoded in Python | ✅ |
+| [Encrypted Echoes](steganography/encrypted-echoes/) | Crypto / Stego (audio) | 50 | Custom-timing Morse decoded in Python | ✅ |
 | [case.jpg](steganography/case-jpg/) | Steganography | — | steghide + stegseek passphrase cracking | ✅ |
 | [Binary Phantom](encoding/binary-phantom/) | Encoding | — | Two-symbol binary → bytes | ✅ |
 | [cracked_code](reverse-engineering/cracked-code/) | ELF reversing | — | `strings` decoy vs `ltrace` truth | ✅ |
@@ -27,8 +27,8 @@ Each write-up explains **how** the challenge was solved, **why** it works, and w
 
 - **Network forensics** — protocol triage with `tshark`, HTTP/DNS exfiltration, TLS 1.3 handshake analysis, forward secrecy limits.
 - **Reverse engineering** — APK unpacking, smali, JNI native libraries, x86-64 disassembly, CPU emulation with Unicorn, dynamic tracing with `ltrace`.
-- **Digital forensics** — EXIF/XMP metadata, Office (OOXML) internals, byte-level encoding analysis, audio signal analysis.
-- **Steganography & encoding** — steghide, wordlist cracking, Base32/Base64/binary/leetspeak recognition.
+- **Digital forensics** — EXIF/XMP metadata, Office (OOXML) internals, byte-level encoding analysis.
+- **Cryptography & steganography** — Morse hidden in audio (signal analysis), steghide, wordlist cracking, Base32/Base64/binary/leetspeak recognition.
 - **Scripting** — Python for decoding, signal processing and binary extraction; shell one-liners.
 
 ## Method
