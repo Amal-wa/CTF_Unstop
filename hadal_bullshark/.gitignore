@@ -18,3 +18,5 @@ audio_out/
 video/public/footage/*.mp4
 HADAL_bullshark.mp4
 qa/
+video/public/full.mp4
+shorts/*.mp4
