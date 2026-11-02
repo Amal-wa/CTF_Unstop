@@ -30,7 +30,7 @@ Never red. Objects (car, horse, cup…) get muted natural colours.
 ## Motion
 - Label in 150 ms (fade + 10 px rise + tracking settles from 0.12 em), out 100 ms, slow 6 % grow over ~4.5 s while held.
 - Pop-ins: spring 0.9 → 1.0 in 150 ms. Stamps: 1.35 → 1.0 in 140 ms, rotated −6°.
-- Camera: every shot moves; push 1.00 → 1.06 per shot; impacts get a 2–4 px shake for ~300 ms.
+- Camera: every shot moves; slow push ≤ 5 % per beat; reframes are eased ≈0.7 s moves (never instant jumps); within a scene the zoom only increases (then pans), max 2.4×; scenes are joined by a 0.35 s cross-dissolve; impacts get a 2–4 px shake for ~300 ms.
 - Particles always on; rays in lit water; animals glide in from frame edges and keep moving.
 
 ## Components (in assets/template/src/components)

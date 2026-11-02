@@ -30,13 +30,14 @@ Talk to the user in Arabic, briefly and plainly (their own playbook asks for tha
 - **History scenes:** parchment ink map (PaperFrame), paper props on a dark background, dusk cross-section, simple stick figures, generic book cover. No real book pages, mastheads or engravings.
 - **Real footage:** 4–5 clips of 2–3 s at "proof" moments, graded (saturation −28 %, teal tint, vignette), no people, licensed (see references/pipeline.md). If none is reachable, show the flat-animation fallback inside `FootageSlot` and tell the user.
 
-## 3. Rhythm (user fix #1 — top priority)
+## 3. Rhythm and camera (user fixes #1, #4, #5 — top priority)
 
-- A **visible change every 2–3 s**: cut, reframe/close-up, new element, or label switch. **No shot unchanged for more than 3 s.**
-- Split any scene longer than 3.5 s into **beats ≈2.5 s** (wide → close-up → detail). Use `beatTimes(anchors, dur)` + `BeatCam` from `components/beats.tsx`: anchors are the trigger words, extra beats are inserted automatically.
-- **Hard cuts**; slides/whooshes only at chapter changes.
-- Snappy motion: label in **150 ms**, out **100 ms**, pop-ins **150 ms**, camera push ≤ **1.00 → 1.06 per shot**, labels grow ~6 % while held (the reference's "breathing").
-- After rendering run `ffmpeg … select='gt(scene,0.08)'` and print the longest gap; if any gap > 3.5 s, add a beat and re-render that range.
+- A **visible change every 2–3 s**: reframe/close-up, pan, new element, or label switch. **No shot unchanged for more than 3 s.**
+- Split any scene longer than 3.5 s into **beats ≈2.5 s**. Use `beatTimes(anchors, dur)` + `<BeatCam bySeg …>` from `components/beats.tsx`: anchors are the trigger words, frames are given per anchor, extra beats are inserted automatically.
+- **No abrupt camera jumps (fix #4):** reframes are eased camera moves of ≈0.7 s (built into BeatCam), never instant zoom jumps. Between scenes use the 0.35 s cross-dissolve in `Main.tsx`; content cuts inside a scene (e.g. footage → animation) stay hard cuts.
+- **Zoom only goes IN within a scene (fix #5):** wide → closer → closer; once close, change by **panning** to another subject at the same zoom. Never zoom back out inside a scene — the next scene (after the dissolve) starts wide again. BeatCam enforces this (running maximum of the zoom, max 2.4×); for dark/low-contrast scenes use `strong` (progressive push-in 1.0 → 1.85 + pans).
+- Snappy text: label in **150 ms**, out **100 ms**, pop-ins **150 ms**; slow push ≤ 5 % inside each beat; labels grow ~6 % while held.
+- After rendering run `tools/gaps.py video.mp4 0.08` and `… 0.03`. The strict 0.08 threshold under-counts changes in dark or thin-line scenes; check those stretches by eye (1 fps frame strip) and report both numbers honestly.
 
 ## 4. Sound (user fix #2)
 

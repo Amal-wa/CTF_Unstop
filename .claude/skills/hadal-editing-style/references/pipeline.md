@@ -31,6 +31,8 @@ ffmpeg -i video_silent.mp4 -i fix.mp4 -filter_complex "[1:v]setpts=PTS-STARTPTS+
 - Open mouths: a separate pale "beak" piece looks wrong; use a hinged lower jaw (clip body above/below a jaw line, rotate the lower part around the hinge), dark interior, upper triangular + lower narrow teeth.
 - Prefix matching in `at()`: "watch" matched "watching".
 - Freeze/rhythm complaints came from shots held 5 s; the 2–3 s beat rule fixes it.
+- Instant wide↔close jumps every beat felt violent (video #2 feedback) → eased moves, zoom only goes in within a scene, dissolves between scenes. Always send a ~30 s motion preview before a full re-render when changing camera behaviour.
+- The beat system must map framings to trigger words (`bySeg`), otherwise inserted beats shift every framing by one and close-ups land on the wrong subject.
 
 ## User preferences
 - Answers in Arabic, short and simple; Windows → PowerShell commands only.
