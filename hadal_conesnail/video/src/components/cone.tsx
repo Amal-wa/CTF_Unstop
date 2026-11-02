@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, Easing } from "remotion";
 import { C, clamp, easeInOut, H, prog, rnd, Svg, useT, W } from "../lib";
 import { Particles, Surface } from "./bg";
 import { Fish } from "./creatures";
@@ -35,24 +35,41 @@ export const beatIndex = (beats: number[], t: number) => {
   return i;
 };
 /** Hard-cut camera: each beat has its own framing (zoom z centered on x,y) + a 1.00→1.06 push. */
-/** frames are per beat; with bySeg, frames are per anchor (scene start + each trigger word) and inserted beats get an automatic reframe */
-/** strong = alternate wide / tight close-up (≥ 2.3×) so every beat reads as a visible change even in dark or low-contrast scenes */
-export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: Frame[]; push?: number; bySeg?: boolean; strong?: boolean }>> = ({ beats, frames, push = 0.06, bySeg, strong, children }) => {
+/** frames are per beat; with bySeg, frames are per anchor (scene start + each trigger word) and inserted beats get an automatic reframe.
+ *  strong = alternate wide / close-up so every beat reads as a visible change even in dark or low-contrast scenes.
+ *  Reframes are eased camera moves (≈0.7 s, user fix #4), not instant jumps. */
+export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: Frame[]; push?: number; bySeg?: boolean; strong?: boolean; move?: number }>> = ({
+  beats, frames, push = 0.05, bySeg, strong, move = 0.7, children,
+}) => {
   const t = useT();
+  const frameAt = (i: number): Frame => {
+    let f = frames[i % frames.length];
+    if (bySeg && beats.seg && beats.sub) {
+      const a = frames[Math.min(beats.seg[i], frames.length - 1)];
+      const k = beats.sub[i];
+      f = k === 0 ? a : a.z < 1.5 ? { z: a.z * 1.35, x: a.x + (k % 2 ? 60 : -60), y: a.y + 25 } : { z: Math.max(1, a.z * 0.65), x: a.x, y: a.y };
+    }
+    if (strong) f = i % 2 ? { z: Math.max(1.75, Math.min(f.z, 2.2)), x: f.x === 960 && f.y === 540 ? 960 + (i % 4 === 1 ? -200 : 200) : f.x, y: f.y } : { z: 1.05, x: 960, y: 540 };
+    return f;
+  };
+  const len = (i: number) => Math.max(0.5, (beats[i + 1] ?? beats[i] + 2.5) - beats[i]);
   const i = beatIndex(beats, t);
-  let f = frames[i % frames.length];
-  if (bySeg && beats.seg && beats.sub) {
-    const a = frames[Math.min(beats.seg[i], frames.length - 1)];
-    const k = beats.sub[i];
-    f = k === 0 ? a : a.z < 1.5 ? { z: a.z * 1.45, x: a.x + (k % 2 ? 70 : -70), y: a.y + 30 } : { z: Math.max(1, a.z * 0.6), x: a.x, y: a.y };
-  }
-  if (strong) f = i % 2 ? { z: Math.max(2.3, f.z), x: f.x === 960 && f.y === 540 ? 960 + (i % 4 === 1 ? -220 : 220) : f.x, y: f.y } : { z: 1, x: 960, y: 540 };
+  const cur = frameAt(i);
   const t0 = beats[i];
-  const t1 = beats[i + 1] ?? t0 + 2.5;
-  const s = Math.max(1, f.z * (1 + push * clamp((t - t0) / Math.max(0.5, t1 - t0))));
+  const sCur = Math.max(1, cur.z * (1 + push * clamp((t - t0) / len(i))));
+  let s = sCur, fx = cur.x, fy = cur.y;
+  if (i > 0) {
+    const prev = frameAt(i - 1);
+    const sPrev = Math.max(1, prev.z * (1 + push));
+    const d = Math.min(move, 0.5 * len(i));
+    const p = Easing.inOut(Easing.cubic)(clamp((t - t0) / d));
+    s = Math.exp(Math.log(sPrev) + (Math.log(sCur) - Math.log(sPrev)) * p);
+    fx = prev.x + (cur.x - prev.x) * p;
+    fy = prev.y + (cur.y - prev.y) * p;
+  }
   // keep the frame covered: never pan past the world's edges (no black borders)
-  const tx = Math.min(0, Math.max(1920 - 1920 * s, 960 - f.x * s));
-  const ty = Math.min(0, Math.max(1080 - 1080 * s, 540 - f.y * s));
+  const tx = Math.min(0, Math.max(1920 - 1920 * s, 960 - fx * s));
+  const ty = Math.min(0, Math.max(1080 - 1080 * s, 540 - fy * s));
   return (
     <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${s})` }}>
       {children}
