@@ -30,7 +30,7 @@ export const S32: React.FC = () => {
   const { t, at, dur } = useScene();
   return (
     <AbsoluteFill style={{ background: "#03090C" }}>
-      <BeatCam bySeg strong beats={beatTimes([at("often")], dur)} frames={[W0, { z: 1.3, x: 960, y: 520 }]}>
+      <BeatCam bySeg strong beats={beatTimes([1.0, at("often")], dur, 1.4)} frames={[W0, { z: 2.4, x: 960, y: 560 }, W0]}>
         <Svg>
           {Array.from({ length: 25 }).map((_, k) => <line key={k} x1={k * 80} x2={k * 80} y1={0} y2={1080} stroke={C.hud} strokeOpacity={0.05} />)}
           {Array.from({ length: 14 }).map((_, k) => <line key={`h${k}`} y1={k * 80} y2={k * 80} x1={0} x2={1920} stroke={C.hud} strokeOpacity={0.05} />)}
@@ -55,9 +55,9 @@ export const S33: React.FC = () => {
         <Svg>
           {t < n141 &&
             Array.from({ length: 18 }).map((_, k) => {
-              const tk = 0.3 + k * 0.25;
+              const tk = 0.05 + k * 0.18;
               if (t < tk) return null;
-              return <rect key={k} x={760 + rnd(k) * 300} y={300 + rnd(k + 4) * 300} width={180} height={230} rx={6} fill="#E2D6B8" opacity={0.85} transform={`rotate(${(rnd(k + 9) - 0.5) * 30} 860 450)`} stroke="#3B2F25" strokeWidth={2} />;
+              return <rect key={k} x={560 + rnd(k) * 700} y={220 + rnd(k + 4) * 380} width={260} height={330} rx={6} fill="#E2D6B8" opacity={0.85} transform={`rotate(${(rnd(k + 9) - 0.5) * 30} 860 450)`} stroke="#3B2F25" strokeWidth={2} />;
             })}
           {t >= n141 && (
             <IconArray n={141} cols={24} x={330} y={330} dx={52} dy={88} t0={n141} fill={0.9} render={(i) => {
@@ -263,9 +263,9 @@ export const S41: React.FC = () => {
         <Svg>
           {!lungsOn && (
             <g>
-              {t >= press && <g opacity={prog(t, press, 0.15)}><PressIcon x={480} y={500} s={1.6} /></g>}
-              {t >= keep && <g opacity={prog(t, keep, 0.15)}><StillIcon x={960} y={500} s={1.4} /></g>}
-              {t >= hosp && <g opacity={prog(t, hosp, 0.15)}><HospitalCross x={1440} y={500} s={1.6} /></g>}
+              <g opacity={0.25 + 0.75 * prog(t, press, 0.15)}><PressIcon x={480} y={500} s={1.6} /></g>
+              <g opacity={0.25 + 0.75 * prog(t, keep, 0.15)}><StillIcon x={960} y={500} s={1.4} /></g>
+              <g opacity={0.25 + 0.75 * prog(t, hosp, 0.15)}><HospitalCross x={1440} y={500} s={1.6} /></g>
             </g>
           )}
           {lungsOn && (
