@@ -4,6 +4,7 @@ import { FPS, H, SCENES, W } from "./lib";
 import { Main, OneScene } from "./Main";
 import { loadFonts } from "./fonts";
 import { ThumbShark } from "./Thumb";
+import { ThumbConeLayer } from "./ThumbCone";
 import { TestA, TestB, TestC } from "./Test";
 import { Short, SHORTS, shortFrames } from "./Short";
 
@@ -19,6 +20,8 @@ export const RemotionRoot: React.FC = () => (
     {[["TestA", TestA], ["TestB", TestB], ["TestC", TestC]].map(([id, c]) => (
       <Composition key={id as string} id={id as string} component={c as React.FC} durationInFrames={60} fps={FPS} width={W} height={H} />
     ))}
+    <Composition id="ThumbShell" component={ThumbConeLayer} defaultProps={{ layer: "shell" as const }} durationInFrames={1} fps={FPS} width={1280} height={720} />
+    <Composition id="ThumbHand" component={ThumbConeLayer} defaultProps={{ layer: "hand" as const }} durationInFrames={1} fps={FPS} width={1280} height={720} />
     <Composition id="ThumbShark" component={ThumbShark} durationInFrames={1} fps={FPS} width={1280} height={720} />
     {SCENES.map((s) => (
       <Composition key={s.id} id={s.id} component={OneScene} defaultProps={{ id: s.id }} durationInFrames={Math.ceil((s.end - s.start) * FPS)} fps={FPS} width={W} height={H} />

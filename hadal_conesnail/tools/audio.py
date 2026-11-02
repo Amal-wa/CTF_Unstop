@@ -227,11 +227,14 @@ def sfx_pen(d=1.4):
 LIB = {"bump": sfx_bump, "heartbeat": sfx_heart, "sonar": sfx_sonar, "whoosh": sfx_whoosh, "strike": sfx_strike, "thud": sfx_thud, "tick": sfx_tick,
        "splash": sfx_splash, "jaw": sfx_jaw, "paper": sfx_paper, "bubbles": sfx_bubbles, "rush": sfx_rush, "golf": sfx_golf,
        "splash_small": lambda: sfx_splash(0.6, 3), "bump_echo": lambda: echo(sfx_bump()),
-       "prick": sfx_prick, "fire": sfx_fire, "itch": sfx_itch, "waves": sfx_waves, "pen": sfx_pen, "swish": lambda: sfx_whoosh(0.45)}
+       "prick": sfx_prick, "fire": sfx_fire, "itch": sfx_itch, "waves": sfx_waves, "pen": sfx_pen, "swish": lambda: sfx_whoosh(0.45),
+       "waves_old": lambda: lp(sfx_waves(3.5), 1500), "heartbeat_once": lambda: sfx_heart(1),
+       "itch_long": lambda: fades(sfx_itch(max(1.0, ITCH_LONG))[: int(max(1.0, ITCH_LONG) * SR)], 0.02, 0.004)}
 # video #2 Fix 2: SFX at −16 dB (soft ticks and very quiet textures lower), ducked 4 dB under the voice
 LEVEL = {"bump": -16, "heartbeat": -18, "sonar": -18, "whoosh": -17, "strike": -16, "thud": -16, "tick": -21, "splash": -17, "jaw": -16,
          "paper": -17, "bubbles": -20, "rush": -19, "golf": -17, "splash_small": -19, "bump_echo": -18,
-         "prick": -16, "fire": -16, "itch": -24, "waves": -22, "pen": -18, "swish": -19}
+         "prick": -16, "fire": -16, "itch": -24, "waves": -22, "pen": -18, "swish": -19,
+         "waves_old": -24, "heartbeat_once": -18, "itch_long": -23}
 
 # (time_seconds, sfx, gain_db, word_tied, scene)
 cues = []
@@ -249,8 +252,49 @@ cue(st("S06") - 0.3, "whoosh", 0, False)
 cue(at("S07", "category"), "thud")
 for w in ["fastest", "insulin", "antivenom"]: cue(at("S07", w), "tick")
 # S08: 0.5 s of silence (music dip) handled below
-cue(st("S10") - 0.3, "whoosh", 0, False)                                              # chapter change after S09
-MUSIC_DIPS = [(st("S08"), 0.5)]
+cue(st("S10") - 0.3, "whoosh", 0, False)                                              # chapter: The slowest hunter
+# --- The slowest hunter
+cue(at("S11", "fast"), "swish", 0, False); cue(at("S11", "dart"), "swish", -2, False)
+cue(at("S13", "cheats"), "thud", -4)
+cue(at("S15", "fires"), "fire")
+# --- The poison cloud
+cue(st("S17") - 0.3, "whoosh", 0, False)
+cue(at("S19", "releases"), "whoosh", -6, False)                                       # soft airy hiss
+cue(at("S20", "insulin"), "sonar", -3)                                                # HUD lock-on
+cue(at("S23", "fire"), "fire", -5)
+# --- The itch
+cue(st("S25") - 0.3, "whoosh", 0, False)
+s26 = st("S26"); n200 = at("S26", "200") - s26
+for k in range(0, 200, 20): cue(s26 + 0.2 + k / 200 * max(0.6, n200 - 0.2), "tick", -5, False)
+cue(at("S27", "let's"), "paper", 0, False)
+cue(at("S28", "woman"), "waves_old", 0, False)
+i29 = at("S29", "itch"); d29 = at("S29", "died") - 0.3
+cues.append((i29, "itch_long", 0, False, "S29")); ITCH_LONG = d29 - i29              # stops abruptly, then ~1 s near silence
+cue(at("S30", "naturalist"), "pen", 0, False)
+cue(at("S31", "that's", 2), "heartbeat_once", 0, False)
+# --- Has it happened since?
+cue(st("S32") - 0.3, "whoosh", 0, False)
+s33 = st("S33"); n36 = at("S33", "36")
+for k in range(0, 36, 6): cue(n36 + k * 0.025 * 1.0, "tick", -5, False)
+cue(at("S34", "geography"), "thud", -4)
+cue(at("S36", "myth"), "paper")
+# --- What would you do?
+cue(st("S37") - 0.3, "whoosh", 0, False)
+cue(at("S37", "feel"), "itch", 0, False)
+for sid, back in [("S38", 1.2), ("S39", 1.2), ("S40", 0.8)]:
+    cue(en(sid) - back + (0.2 if back > 1 else 0.1), "strike", 0, False)
+for w in ["press", "keep", "hospital"]: cue(at("S41", w), "tick")
+cue(at("S43", "up"), "thud")
+# --- The surprising part
+cue(st("S44") - 0.3, "whoosh", 0, False)
+s48 = st("S48")
+for w, mn in [("studied", 1.6), ("copied", 2.1), ("medicine", 2.6)]: cue(s48 + max(mn, at("S48", w) - s48), "tick", 0, False)
+# --- Ending
+cue(st("S51") - 0.3, "whoosh", -4, False)
+cue(st("S51") + 0.6, "waves", 0, False)
+cue(at("S53", "picture"), "tick", 2)                                                  # camera click
+cue(st("S54") + 4.0, "waves", 2, False)                                               # the wave washes over the shell
+MUSIC_DIPS = [(st("S08"), 0.5), (d29 + 0.02, 1.0)]
 # ---------------------------------------------------------------- build
 voice, vsr = sf.read(VOICE)
 assert vsr == SR, vsr

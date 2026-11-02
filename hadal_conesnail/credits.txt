@@ -1,0 +1,27 @@
+HADAL — "Why You'd Never Want To Pick Up This Shell" — credits & licenses
+=========================================================================
+
+NARRATION
+- voice.mp3 — ElevenLabs narration supplied by the channel owner. The closing line "And if you want
+  another one like this, watch this next." was cut (no end screen in this video).
+
+MUSIC (original, generated in code for this video — no samples, no Content ID)
+- Track A "Tension"    S01–S16, S25–S26, S31, S37–S43
+- Track B "Journey"    S17–S24
+- Track C "History"    S27–S30, S32–S36
+- Track D "Reflection" S44–S54
+  Source: tools/audio.py. Author: HADAL. License: owned by the channel.
+
+SOUND EFFECTS (original, synthesized in tools/audio.py): waves, tick, prick, itch, heartbeat, whoosh, swish, thud,
+fire, sonar, paper, pen, strike. Every cue with time and scene: sfx_log.txt. Author: HADAL. License: owned by the channel.
+
+REAL FOOTAGE (Mixkit Stock Video Free License — free for commercial use, no attribution required; https://mixkit.co/license/)
+- S01  "Fast drone shot of low tide" — https://mixkit.co/free-stock-video/fast-drone-shot-of-low-tide-7504/
+- S06  "Beautiful white jellyfish floating through dark ocean waters" — https://mixkit.co/free-stock-video/beuatiful-white-jellyfish-floating-through-dark-ocean-waters-45404/
+- S48  "Water dropper and lab tubes" (last 1.8 s only, no people) — https://mixkit.co/free-stock-video/water-dropper-and-lab-tubes-17556/
+- S17 (cone snail) and S45 (night seafloor): no suitable free clip found → flat animation, no species claim on footage.
+All clips colour-graded toward the palette (saturation −40 %, darker, teal tint, vignette).
+
+FONTS (SIL Open Font License 1.1): Archivo Black, Poppins, Anton (thumbnail), Old Standard TT, Noto Sans Math.
+
+SOFTWARE: Remotion, ffmpeg, faster-whisper, NumPy/SciPy. (Remotion: free for individuals and companies with ≤ 3 employees.)
