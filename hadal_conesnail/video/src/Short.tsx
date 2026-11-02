@@ -6,9 +6,7 @@ import { Rich } from "./components/text";
 export type ShortProps = { segs: [number, number][]; title: string };
 
 export const SHORTS: Record<string, ShortProps> = {
-  Short1: { segs: [[0, 33.15], [239.68, 251.01]], title: "SOMETHING JUST\n{BUMPED} YOUR LEG.." },
-  Short2: { segs: [[161.1, 217.07]], title: "THIS SHARK\nSWIMS {UP RIVERS}" },
-  Short3: { segs: [[327.48, 375.89]], title: "A BULL SHARK BUMPS YOU.\n{WHAT DO YOU DO?}" },
+  Reel1: { segs: [[78.99, 122.59]], title: "THIS SNAIL HUNTS\nFISH WITH A {HARPOON}.." },
 };
 export const shortFrames = (p: ShortProps) => Math.round(p.segs.reduce((a, [s, e]) => a + (e - s), 0) * FPS);
 
