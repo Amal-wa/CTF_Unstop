@@ -4,7 +4,7 @@ usage: python tools/footage.py   (run from the hadal_bullshark folder)"""
 import json, os
 root = os.path.join(os.path.dirname(__file__), "..", "video")
 out = {}
-for slot in ["S06", "S10", "S17", "S21", "S48"]:
+for slot in ["S01", "S06", "S17", "S45", "S48"]:
     f = os.path.join(root, "public", "footage", f"{slot}.mp4")
     if os.path.exists(f):
         trim = os.path.join(root, "public", "footage", f"{slot}.trim")

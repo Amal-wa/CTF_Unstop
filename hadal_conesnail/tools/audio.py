@@ -112,10 +112,10 @@ def track_D(n):  # reflection: warm D add9 pad + soft pentatonic piano
 # which track per scene (spec 3.2)
 def which(sid):
     k = int(sid[1:])
-    if 16 <= k <= 25: return "B"
-    if 32 <= k <= 37: return "C"
+    if 17 <= k <= 24: return "B"
+    if 27 <= k <= 30 or 32 <= k <= 36: return "C"
     if k >= 44: return "D"
-    return "A"
+    return "A"   # S01–S16, S25–S26, S31, S37–S43
 
 # ---------------------------------------------------------------- word triggers (mirrors lib.tsx)
 NUMS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "ten": "10", "twelve": "12", "thirteen": "13", "seventeen": "17", "hundred": "100", "thousand": "1000"}
@@ -194,61 +194,63 @@ def echo(x, delays=(0.28, 0.56), gains=(0.45, 0.2)):
     for d, g in zip(delays, gains): place(y, x * g, d)
     return y
 
+def sfx_prick():
+    t = t_(0.18); click = np.sin(2 * np.pi * 3200 * t) * np.exp(-t * 400)
+    whisper = hp(rng.standard_normal(len(t)), 5000) * np.exp(-t * 28) * 0.35
+    return fades(click + whisper, 0.0005, 0.01)
+def sfx_fire():
+    t = t_(0.16); n = rng.standard_normal(len(t)); out = np.zeros_like(t); seg = 256
+    for i in range(0, len(t), seg):
+        f = 3500 * (1 - i / len(t)) + 700
+        out[i:i + seg] = bp(n[max(0, i - 1024):i + seg], f * 0.6, min(f * 1.4, 20000))[-len(n[i:i + seg]):]
+    click = np.sin(2 * np.pi * 1500 * t) * np.exp(-t * 300) * 0.5
+    return fades(out * np.exp(-t * 22) + click, 0.001, 0.02)
+def sfx_itch(d=1.8):
+    out = np.zeros(int(d * SR))
+    for k in range(260):
+        L = int(0.004 * SR); g = bp(rng.standard_normal(L), 2500, 7000) * np.hanning(L)
+        place(out, g * (0.3 + 0.7 * rng.random()), rng.random() * (d - 0.01))
+    env = np.sin(np.pi * np.arange(len(out)) / len(out)) ** 0.7
+    return fades(out * env, 0.02, 0.05)
+def sfx_waves(d=4.0):
+    t = t_(d); n = lp(rng.standard_normal(len(t)), 900) + 0.3 * hp(lp(rng.standard_normal(len(t)), 4000), 1500)
+    env = 0.25 + 0.75 * np.clip(np.sin(np.pi * t / 2.2) ** 2, 0, 1)
+    return fades(n * env * np.minimum(1, t / 0.5), 0.3, 0.8)
+def sfx_pen(d=1.4):
+    out = np.zeros(int(d * SR)); tt = 0.05
+    while tt < d - 0.2:
+        L = int((0.08 + rng.random() * 0.12) * SR); x = bp(rng.standard_normal(L), 2000, 6000)
+        x *= (0.5 + 0.5 * np.abs(np.sin(np.arange(L) / SR * 2 * np.pi * (25 + rng.random() * 15)))) * np.hanning(L)
+        place(out, x * 0.8, tt); tt += L / SR + 0.03 + rng.random() * 0.05
+    return fades(out, 0.01, 0.05)
+
 LIB = {"bump": sfx_bump, "heartbeat": sfx_heart, "sonar": sfx_sonar, "whoosh": sfx_whoosh, "strike": sfx_strike, "thud": sfx_thud, "tick": sfx_tick,
        "splash": sfx_splash, "jaw": sfx_jaw, "paper": sfx_paper, "bubbles": sfx_bubbles, "rush": sfx_rush, "golf": sfx_golf,
-       "splash_small": lambda: sfx_splash(0.6, 3), "bump_echo": lambda: echo(sfx_bump())}
-LEVEL = {"bump": -19, "heartbeat": -24, "sonar": -27, "whoosh": -27, "strike": -26, "thud": -21, "tick": -27, "splash": -25, "jaw": -21,
-         "paper": -28, "bubbles": -31, "rush": -30, "golf": -26, "splash_small": -29, "bump_echo": -25}
+       "splash_small": lambda: sfx_splash(0.6, 3), "bump_echo": lambda: echo(sfx_bump()),
+       "prick": sfx_prick, "fire": sfx_fire, "itch": sfx_itch, "waves": sfx_waves, "pen": sfx_pen, "swish": lambda: sfx_whoosh(0.45)}
+# video #2 Fix 2: SFX at −16 dB (soft ticks and very quiet textures lower), ducked 4 dB under the voice
+LEVEL = {"bump": -16, "heartbeat": -18, "sonar": -18, "whoosh": -17, "strike": -16, "thud": -16, "tick": -21, "splash": -17, "jaw": -16,
+         "paper": -17, "bubbles": -20, "rush": -19, "golf": -17, "splash_small": -19, "bump_echo": -18,
+         "prick": -16, "fire": -16, "itch": -24, "waves": -22, "pen": -18, "swish": -19}
 
-# (time_seconds, sfx, gain_db, word_tied)
+# (time_seconds, sfx, gain_db, word_tied, scene)
 cues = []
-def cue(time, name, g=0.0, word=True): cues.append((time, name, g, word))
-cue(st("S01") + 0.6, "bubbles", -4, False)
-cue(at("S02", "ocean") + 0.25, "tick"); cue(at("S02", "fresh") + 0.25, "tick")
-cue(at("S03", "bumps"), "bump")
-cue(st("S04") + 0.2, "heartbeat", 0, False)
-cue(at("S05", "exactly"), "sonar")
-cue(st("S06") + 0.05, "whoosh", 0, False)
-cue(at("S07", "category"), "thud"); cue(at("S07", "strongest"), "tick"); cue(at("S07", "murky"), "tick")
-cue(at("S08", "leave"), "tick")
-cue(st("S10") - 0.35, "whoosh", 0, False)
-cue(at("S11", "females"), "tick")
-cue(at("S12", "top") + 0.1, "thud")
-cue(at("S13", "newtons"), "jaw")
-cue(at("S15", "mouth"), "jaw")
-cue(st("S16") - 0.3, "whoosh", 0, False)
-for w in [None, "harbors", "rivers", "lakes"]:
-    cue(st("S17") + 0.05 if w is None else at("S17", w), "tick")
-cue(at("S20", "river"), "tick")
-cue(at("S21", "alton"), "tick")
-cue(at("S22", "amazon") + 0.3, "tick")
-j = at("S23", "jumping"); cue(j - 0.2 + 0.62, "splash_small", 0, False); cue(j + 1.1 + 0.62, "splash_small", 0, False)
-cue(at("S24", "1996"), "rush", 0, False)
-b = at("S25", "ball"); cue(b - 1.2, "golf", 0, False); cue(b, "splash_small", 0, False)
-cue(st("S26") - 0.3, "whoosh", 0, False)
-cue(at("S27", "vibrations"), "sonar", -4)
-cue(st("S29") + 1.0, "bump_echo", 0, False)
-cue(at("S30", "bite"), "bump")
-cue(st("S32") - 0.3, "whoosh", 0, False)
-cue(at("S33", "july") - 0.1, "paper")
-cue(at("S36", "brackish"), "tick")
-cue(at("S37", "prove"), "paper")
-cue(st("S38") - 0.3, "whoosh", 0, False)
-cue(at("S38", "bumps"), "bump", -5)
-d39 = en("S39") - st("S39"); cue(st("S39") + 1.2, "splash", 0, False); cue(st("S39") + d39 - 1.3 + 0.2, "strike", 0, False)
-d40 = en("S40") - st("S40"); cue(st("S40") + 1.5, "sonar", 0, False); cue(st("S40") + d40 - 1.3 + 0.2, "strike", 0, False)
-back41 = min(at("S41", "resort") - 0.3, en("S41") - 1.0); cue(back41 + 0.2, "strike", -5, False)
-cue(st("S42") + 1.3, "bubbles", -2, False)
-cue(at("S43", "first"), "thud")
-cue(st("S44") - 0.2, "whoosh", 0, False)
-for w in ["white", "tiger", "bull"]: cue(at("S45", w), "tick")
-s46 = st("S46"); stt = at("S46", "study") - s46; hund = at("S46", "100") - s46
-f0 = max(0.6, stt); fl = max(0.8, hund + 1.2 - stt)
-for k in range(0, 100, 5): cue(s46 + f0 + k / 100 * fl, "tick", -6, False)
-cue(at("S47", "against"), "thud")
-cue(st("S51") - 0.3, "whoosh", -3, False)
-cue(at("S53", "bump"), "bump")
-
+def cue(time, name, g=0.0, word=True):
+    sid = max((x for x in T["scenes"] if x["start"] <= time + 1e-6), key=lambda x: x["start"])["id"]
+    cues.append((time, name, g, word, sid))
+# --- Cold open
+cue(st("S01") + 0.3, "waves", 0, False)
+for w in ["jellyfish", "sharks", "shell"]: cue(at("S03", w) + 0.15, "tick")          # ✓ appears 150 ms after the word
+cue(at("S04", "prick"), "prick")
+cue(at("S05", "itch"), "itch", 0, False)
+cue(at("S05", "hold"), "heartbeat", -2, False)
+# --- Not just a shell
+cue(st("S06") - 0.3, "whoosh", 0, False)
+cue(at("S07", "category"), "thud")
+for w in ["fastest", "insulin", "antivenom"]: cue(at("S07", w), "tick")
+# S08: 0.5 s of silence (music dip) handled below
+cue(st("S10") - 0.3, "whoosh", 0, False)                                              # chapter change after S09
+MUSIC_DIPS = [(st("S08"), 0.5)]
 # ---------------------------------------------------------------- build
 voice, vsr = sf.read(VOICE)
 assert vsr == SR, vsr
@@ -290,20 +292,25 @@ fo = int((END - 3) * SR); music[fo:int(END * SR)] *= np.linspace(1, 0, int(END *
 BED_REL = -8.0      # reference-leaning: bed ≈ 8 dB under voice RMS (style_notes §16)
 music = music * 10 ** ((v_rms + BED_REL - db(music[: int((END - 4) * SR)])) / 20)
 music = music * 10 ** (-4 * sm / 20)   # sidechain duck 4 dB under speech
+for (a0, d0) in MUSIC_DIPS:                # short music silences (e.g. the comic beat in S08)
+    i0, i1, f = int(a0 * SR), int((a0 + d0) * SR), int(0.06 * SR)
+    music[i0 - f:i0] *= np.linspace(1, 0, f)[:, None] if music.ndim > 1 else np.linspace(1, 0, f)
+    music[i0:i1] = 0
+    music[i1:i1 + f] *= np.linspace(0, 1, f)[:, None] if music.ndim > 1 else np.linspace(0, 1, f)
 
 # sfx
 sfx = np.zeros(N, np.float32)
 cache = {}
 log = []
-for (tm, name, g, word) in sorted(cues):
+for (tm, name, g, word, sid) in sorted(cues):
     if name not in cache:
         x = LIB[name](); pk = np.argmax(np.abs(x)); w0 = max(0, pk - int(0.05 * SR))
         cache[name] = norm_rms(x, LEVEL[name] + 0) if False else x * 10 ** ((LEVEL[name] - db(x[w0:w0 + int(0.3 * SR)])) / 20)
     x = cache[name] * 10 ** (g / 20)
     i = int(tm * SR)
-    duck = 10 ** (-6 * sm[min(N - 1, i)] / 20) if word else 1.0
+    duck = 10 ** (-4 * sm[min(N - 1, i)] / 20)
     place(sfx, (x * duck).astype(np.float32), tm)
-    log.append(f"{tm:8.2f}s  {name:12s} {g:+.0f} dB  {'word-tied' if word else ''}")
+    log.append(f"{int(tm // 60)}:{tm % 60:05.2f}  {sid}  {name:10s} {LEVEL[name] + g:+.0f} dB")
 
 stereo = lambda m, w=0.0: np.stack([m * (1 - w), m * (1 + w)], 1)
 mus_st = np.stack([music, signal.sosfilt(signal.butter(1, 0.5, "high", fs=SR, output="sos"), music) * 0.0 + np.roll(music, int(0.012 * SR))], 1)
@@ -311,5 +318,5 @@ mix = stereo(voice) + mus_st + stereo(sfx)
 sf.write(f"{OUT}/music_bed.wav", mus_st.astype(np.float32), SR)
 sf.write(f"{OUT}/sfx.wav", sfx.astype(np.float32), SR)
 sf.write(f"{OUT}/mix_raw.wav", mix.astype(np.float32), SR, subtype="FLOAT")
-open(f"{OUT}/sfx_cues.txt", "w").write("\n".join(log) + "\n")
+open(f"{OUT}/sfx_log.txt", "w").write("time      scene  sfx        level\n" + "\n".join(log) + "\n")
 print("voice rms", round(v_rms, 1), "music rms", round(db(music[: int((END - 4) * SR)]), 1), "cues", len(log), "duration", round(N / SR, 2))

@@ -34,9 +34,12 @@ export const BeatCam: React.FC<React.PropsWithChildren<{ beats: number[]; frames
   const f = frames[i % frames.length];
   const t0 = beats[i];
   const t1 = beats[i + 1] ?? t0 + 2.5;
-  const s = f.z * (1 + push * clamp((t - t0) / Math.max(0.5, t1 - t0)));
+  const s = Math.max(1, f.z * (1 + push * clamp((t - t0) / Math.max(0.5, t1 - t0))));
+  // keep the frame covered: never pan past the world's edges (no black borders)
+  const tx = Math.min(0, Math.max(1920 - 1920 * s, 960 - f.x * s));
+  const ty = Math.min(0, Math.max(1080 - 1080 * s, 540 - f.y * s));
   return (
-    <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${960 - f.x * s}px, ${540 - f.y * s}px) scale(${s})` }}>
+    <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${s})` }}>
       {children}
     </AbsoluteFill>
   );
@@ -109,17 +112,30 @@ export const Shallows: React.FC<{ surfaceY?: number; sandY?: number; rays?: bool
 
 // ------------------------------------------------------------------ ConeShell (geography cone), the only warm colours
 const SHELL = "M0,66 C14,44 38,30 72,24 L284,57 C298,61 300,70 286,75 L72,110 C38,104 14,90 0,66 Z";
-const blobs = Array.from({ length: 34 }).map((_, i) => {
+const smooth = (pts: [number, number][]) => {
+  // closed Catmull-Rom → cubic Bézier path (soft, map-like patches instead of jagged polygons)
+  const n = pts.length;
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d + " Z";
+};
+const blobs = Array.from({ length: 30 }).map((_, i) => {
   const cx = 60 + rnd(i * 3.1) * 235;
   const cy = 26 + rnd(i * 7.3) * 84;
-  const r = 5 + rnd(i * 1.7) * 15;
-  const pts = Array.from({ length: 8 }).map((__, k) => {
-    const a = (k / 8) * Math.PI * 2;
-    const rr = r * (0.55 + rnd(i * 11 + k) * 0.7);
-    return `${(cx + Math.cos(a) * rr * 1.5).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`;
+  const r = 5 + rnd(i * 1.7) * 14;
+  const pts = Array.from({ length: 9 }).map((__, k) => {
+    const a = (k / 9) * Math.PI * 2;
+    const rr = r * (0.6 + rnd(i * 11 + k) * 0.6);
+    return [cx + Math.cos(a) * rr * 1.6, cy + Math.sin(a) * rr] as [number, number];
   });
-  return `M${pts.join(" L")} Z`;
+  return smooth(pts);
 });
+const dots = Array.from({ length: 70 }).map((_, i) => [62 + rnd(i * 5.7) * 230, 28 + rnd(i * 2.9) * 80, 0.8 + rnd(i) * 1.6]);
 const contours = Array.from({ length: 7 }).map((_, i) => {
   const y0 = 30 + i * 12 + rnd(i) * 6;
   let d = `M60,${y0}`;
@@ -127,7 +143,7 @@ const contours = Array.from({ length: 7 }).map((_, i) => {
   return d;
 });
 
-export const ConeShell: React.FC<{ x: number; y: number; s?: number; rot?: number; id?: string; glow?: number; opacity?: number }> = ({ x, y, s = 1, rot = 0, id = "cs", glow = 0, opacity = 1 }) => (
+export const ConeShell: React.FC<{ x: number; y: number; s?: number; rot?: number; id?: string; glow?: number; opacity?: number; shadow?: boolean }> = ({ x, y, s = 1, rot = 0, id = "cs", glow = 0, opacity = 1, shadow = true }) => (
   <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s}) translate(-150,-66)`} opacity={opacity}>
     <defs>
       <clipPath id={`shc${id}`}><path d={SHELL} /></clipPath>
@@ -137,11 +153,12 @@ export const ConeShell: React.FC<{ x: number; y: number; s?: number; rot?: numbe
         <stop offset="1" stopColor="#000000" stopOpacity="0.32" />
       </linearGradient>
     </defs>
-    <ellipse cx={150} cy={116} rx={150} ry={12} fill="#000" opacity={0.25} />
+    {shadow && <ellipse cx={150} cy={116} rx={150} ry={12} fill="#000" opacity={0.25} />}
     <path d={SHELL} fill="#D9C3B5" />
     <g clipPath={`url(#shc${id})`}>
       {blobs.map((d, i) => <path key={i} d={d} fill="#7A5A44" opacity={0.55 + 0.35 * rnd(i + 2)} />)}
-      {contours.map((d, i) => <path key={i} d={d} stroke="#7A5A44" strokeWidth={1.6} fill="none" opacity={0.75} />)}
+      {contours.map((d, i) => <path key={i} d={d} stroke="#7A5A44" strokeWidth={1.4} fill="none" opacity={0.6} />)}
+      {dots.map(([dx, dy, r], i) => <circle key={`d${i}`} cx={dx} cy={dy} r={r} fill="#7A5A44" opacity={0.7} />)}
       <rect x={110} y={0} width={18} height={140} fill="#7A5A44" opacity={0.35} transform="skewX(-12)" />
       <rect x={205} y={0} width={14} height={140} fill="#7A5A44" opacity={0.3} transform="skewX(-12)" />
       <rect x={0} y={0} width={300} height={140} fill={`url(#shg${id})`} />
@@ -209,7 +226,7 @@ export const HarpoonTooth: React.FC<{ x: number; y: number; s?: number; draw?: n
     <g transform={`translate(${x},${y}) scale(${s})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
       {glow > 0 && <path d="M-450,-30 L380,-10 L450,0 L380,10 L-450,30 Z" fill={C.accent} opacity={0.12 * glow} stroke="none" />}
       <path pathLength={1} strokeDasharray={`${draw} 1`} d="M-450,-30 L380,-10 L450,0 L380,10 L-450,30 Z" stroke={col} strokeWidth={4} />
-      <path pathLength={1} strokeDasharray={`${draw} 1`} d="M-450,-10 L370,-3 M-450,10 L370,3" stroke={col} strokeOpacity={0.6} strokeWidth={2.5} strokeDasharray-hidden="" />
+      <path pathLength={1} strokeDasharray={`${draw} 1`} d="M-450,-10 L370,-3 M-450,10 L370,3" stroke={col} strokeOpacity={0.6} strokeWidth={2.5} />
       {/* barbs */}
       <path opacity={draw} d="M330,-12 L290,-40 L300,-11 M330,12 L290,40 L300,11 M250,-14 L215,-36 L222,-13" stroke={col} strokeWidth={4} />
       {/* hollow channel arrow */}
@@ -317,24 +334,29 @@ export const Hand: React.FC<{ x: number; y: number; s?: number; rot?: number; cu
 };
 
 /** Bare legs from above the frame down to feet standing on the sand (cross-section). walk=1 animates a slow step. */
-export const Legs: React.FC<{ x: number; y: number; s?: number; walk?: number }> = ({ x, y, s = 1, walk = 0 }) => {
+export const Legs: React.FC<{ x: number; y: number; s?: number; walk?: number; step?: number }> = ({ x, y, s = 1, walk = 0, step = 0 }) => {
   const t = useT();
-  const leg = (dx: number, ph: number) => {
-    const st = Math.sin(t * 2.4 + ph) * walk;
-    const fx = dx + st * 60;
-    const lift = Math.max(0, Math.cos(t * 2.4 + ph)) * walk * 30;
+  const leg = (dx: number, ph: number, back: boolean) => {
+    const st = walk ? Math.sin(t * 2.2 + ph) * walk : step * (back ? -1 : 1);
+    const lift = walk ? Math.max(0, Math.cos(t * 2.2 + ph)) * walk * 40 : 0;
+    const hipX = dx, hipY = -620;
+    const footX = dx + st * 90, footY = -10 - lift;
+    const kneeX = (hipX + footX) / 2 + 26 + Math.abs(st) * 20, kneeY = -330 - lift * 0.5;
+    const shade = back ? "#8E7A6D" : C.skin;
     return (
       <g key={dx}>
-        <path d={`M${dx},-700 L${dx + st * 20},-330 L${fx},${-40 - lift}`} stroke={C.skin} strokeWidth={56} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d={`M${fx - 20},${-30 - lift} C${fx + 10},${-34 - lift} ${fx + 60},${-26 - lift} ${fx + 80},${-10 - lift} C${fx + 70},${4 - lift} ${fx},${4 - lift} ${fx - 26},${0 - lift} Z`} fill={C.skin} />
+        <path d={`M${hipX},${hipY} L${kneeX},${kneeY}`} stroke={shade} strokeWidth={84} strokeLinecap="round" />
+        <path d={`M${kneeX},${kneeY} L${footX},${footY - 30}`} stroke={shade} strokeWidth={60} strokeLinecap="round" />
+        <path d={`M${kneeX - 6},${kneeY + 60} Q${kneeX + 30},${(kneeY + footY) / 2} ${footX + 14},${footY - 70}`} stroke="#000" strokeOpacity={0.08} strokeWidth={20} fill="none" />
+        <path d={`M${footX - 34},${footY - 50} C${footX - 30},${footY - 10} ${footX + 40},${footY - 26} ${footX + 104},${footY - 6} C${footX + 118},${footY} ${footX + 112},${footY + 12} ${footX + 96},${footY + 12} L${footX - 30},${footY + 12} C${footX - 44},${footY + 8} ${footX - 46},${footY - 30} ${footX - 34},${footY - 50} Z`} fill={shade} />
       </g>
     );
   };
   return (
     <g transform={`translate(${x},${y}) scale(${s})`}>
-      <path d="M-120,-720 L110,-720 L100,-560 L-110,-560 Z" fill={C.suit} />
-      {leg(-50, 0)}
-      {leg(50, Math.PI)}
+      {leg(40, Math.PI, true)}
+      <path d="M-110,-900 L120,-900 L132,-600 C80,-560 0,-560 -10,-610 C-30,-560 -110,-560 -122,-600 Z" fill={C.suit} />
+      {leg(-50, 0, false)}
     </g>
   );
 };
