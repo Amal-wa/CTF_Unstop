@@ -54,60 +54,56 @@ def place(buf, x, at):
     j = min(len(buf), i + len(x)); buf[i:j] += x[: j - i]
 
 # ---------------------------------------------------------------- music tracks (mono, full length, cheap)
-def track_A(n):  # tension: sub drone + dark pad + slow 70 BPM pulse + distant pings
-    t = np.arange(n) / SR
-    x = 0.5 * np.sin(2 * np.pi * 36.71 * t) + 0.35 * np.sin(2 * np.pi * 73.42 * t + 0.4 * np.sin(2 * np.pi * 0.07 * t))
-    x *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.045 * t)
-    pad = sum(saw(NOTE(m), t, 6, d) for m, d in [(38, 0.002), (45, -0.003), (53, 0.001), (50, -0.001)])
-    x += 0.18 * lp(pad, 650) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 14))
-    x += 0.15 * lp(rng.standard_normal(n), 110)
-    beat = 60 / 70
-    th = t_(0.5); thump = np.sin(2 * np.pi * (55 - 20 * th) * th) * np.exp(-th * 9)
-    for k in range(int(n / SR / beat)):
-        place(x, thump * (0.55 if k % 4 == 0 else 0.32), k * beat)
-    pt = t_(2.5); ping = np.sin(2 * np.pi * 659.3 * pt) * np.exp(-pt * 2.6) * (1 - np.exp(-pt * 300))
-    tt = 3.0
-    while tt < n / SR:
-        place(x, 0.12 * ping, tt); tt += 7 + rng.random() * 5
-    return reverb(x, 3.0, 0.3, 2)
+# ---- calm music bed (user feedback on video #2: the old bed was tiring) ----
+# No beat/pulse, no saw-wave pads, no noise rumble: soft sine pads that swell slowly, rare gentle notes, lots of space.
+def soft_pad(t, notes, lpf=700, swell=18.0, depth=0.35, seed=0):
+    r = np.random.default_rng(seed)
+    x = np.zeros_like(t)
+    for m in notes:
+        f = NOTE(m); ph = r.random() * 6.28
+        lfo = 1 - depth + depth * np.sin(2 * np.pi * t / (swell * (0.8 + 0.4 * r.random())) + ph)
+        x += (np.sin(2 * np.pi * f * t + ph) + 0.12 * np.sin(4 * np.pi * f * t + ph)) * lfo
+    return lp(x / len(notes), lpf, 2)
 
-def track_B(n):  # journey: D lydian pad + soft low plucks (72 BPM eighths)
-    t = np.arange(n) / SR
-    pad = sum(saw(NOTE(m), t, 5, d) for m, d in [(50, 0.002), (57, -0.002), (64, 0.001), (68, -0.001)])
-    x = 0.16 * lp(pad, 1000) * (0.65 + 0.35 * np.sin(2 * np.pi * t / 11))
-    x += 0.35 * np.sin(2 * np.pi * 73.42 * t)
-    seq = [50, 57, 64, 57, 54, 57, 64, 61]
-    step = 60 / 72 / 2
-    pt = t_(1.0)
-    for k in range(int(n / SR / step)):
-        f = NOTE(seq[k % len(seq)])
-        pl = (np.sin(2 * np.pi * f * pt) + 0.3 * np.sin(4 * np.pi * f * pt)) * np.exp(-pt * 4.5) * (1 - np.exp(-pt * 500))
-        place(x, 0.11 * pl * (1.0 if k % 2 == 0 else 0.7), k * step)
-    return reverb(lp(x, 1600), 2.6, 0.35, 3)
+def soft_note(f, d=4.0, vel=1.0):
+    t = t_(d)
+    x = (np.sin(2 * np.pi * f * t) + 0.18 * np.sin(4 * np.pi * f * t) + 0.05 * np.sin(6 * np.pi * f * t))
+    env = (1 - np.exp(-t * 18)) * np.exp(-t * 1.1)          # soft attack, long gentle decay
+    return lp(x * env * vel, 1600, 2)
 
-def track_C(n):  # history: sparse low piano + vinyl crackle, somber
-    t = np.arange(n) / SR
-    x = 0.12 * lp(sum(saw(NOTE(m), t, 4) for m in [38, 45, 53]), 500)
-    tt = 0.5
-    notes = [38, 45, 50, 53, 57, 60, 52, 48]
+def sparse_notes(n, scale, gap=(3.0, 5.5), vel=0.5, seed=0, start=1.5):
+    r = np.random.default_rng(seed); x = np.zeros(n); tt = start
     while tt < n / SR:
-        m = notes[rng.integers(len(notes))]
-        place(x, 0.5 * piano(NOTE(m), 4.0, 0.7 + 0.3 * rng.random()), tt)
-        if rng.random() < 0.3: place(x, 0.35 * piano(NOTE(m - 12), 4.0), tt)
-        tt += 1.6 + rng.random() * 1.0
-    crackle = np.zeros(n); idx = rng.integers(0, n, int(n / SR * 25)); crackle[idx] = rng.standard_normal(len(idx)) * 0.6
-    x += hp(crackle, 1500) * 0.5 + 0.01 * hp(rng.standard_normal(n), 3000)
-    return lp(reverb(x, 2.4, 0.3, 4), 2500)
+        m = scale[r.integers(len(scale))]
+        place(x, soft_note(NOTE(m), 4.5, vel * (0.6 + 0.4 * r.random())), tt)
+        tt += gap[0] + r.random() * (gap[1] - gap[0])
+    return x
 
-def track_D(n):  # reflection: warm D add9 pad + soft pentatonic piano
+def track_A(n):  # calm suspense: low D-dorian pad, very rare soft "sonar" notes
     t = np.arange(n) / SR
-    pad = sum(saw(NOTE(m), t, 5, d) for m, d in [(38, 0.001), (45, -0.002), (54, 0.002), (64, -0.001)])
-    x = 0.2 * lp(pad, 900) * (0.7 + 0.3 * np.sin(2 * np.pi * t / 13))
-    x += 0.3 * np.sin(2 * np.pi * 73.42 * t)
-    tt = 1.0; pent = [62, 64, 66, 69, 71, 74]
-    while tt < n / SR:
-        place(x, 0.22 * piano(NOTE(pent[rng.integers(len(pent))]), 3.5, 0.6), tt); tt += 2.2 + rng.random() * 1.6
-    return reverb(lp(x, 1800), 3.2, 0.4, 5)
+    x = 0.9 * soft_pad(t, [50, 57, 62, 65], lpf=600, swell=20, seed=1) + 0.25 * np.sin(2 * np.pi * NOTE(38) * t) * (0.8 + 0.2 * np.sin(2 * np.pi * t / 23))
+    x += sparse_notes(n, [74, 77, 81], gap=(9.0, 14.0), vel=0.18, seed=2, start=4.0)
+    return reverb(x, 3.5, 0.45, 2)
+
+def track_B(n):  # curious, open: D-lydian pad + gentle pentatonic notes
+    t = np.arange(n) / SR
+    x = 0.9 * soft_pad(t, [50, 57, 64, 68], lpf=800, swell=16, seed=3)
+    x += sparse_notes(n, [62, 64, 66, 69, 71, 74], gap=(2.6, 4.2), vel=0.28, seed=4)
+    return reverb(x, 3.2, 0.45, 3)
+
+def track_C(n):  # history: warm low pad + slow soft piano, barely-there crackle
+    t = np.arange(n) / SR
+    x = 0.8 * soft_pad(t, [45, 52, 57, 60], lpf=550, swell=22, seed=5)
+    x += sparse_notes(n, [57, 60, 62, 64, 69], gap=(3.2, 5.0), vel=0.3, seed=6)
+    crackle = np.zeros(n); idx = rng.integers(0, n, int(n / SR * 6)); crackle[idx] = rng.standard_normal(len(idx)) * 0.15
+    x += hp(crackle, 2500) * 0.25
+    return lp(reverb(x, 3.0, 0.4, 4), 2200)
+
+def track_D(n):  # reflection: warm open D major add9 pad + soft high notes
+    t = np.arange(n) / SR
+    x = 0.9 * soft_pad(t, [50, 54, 57, 64], lpf=900, swell=18, seed=7)
+    x += sparse_notes(n, [66, 69, 71, 74, 76], gap=(3.0, 4.8), vel=0.26, seed=8)
+    return reverb(x, 3.8, 0.5, 5)
 
 # which track per scene (spec 3.2)
 def which(sid):
@@ -328,12 +324,12 @@ for i, (w, a, b_) in enumerate(segs):
     if i < len(segs) - 1: g[ib - int(XF * SR):ib] = np.linspace(1, 0, int(XF * SR))
     gain[w] = np.maximum(gain[w], g)
 gain["C"] *= 1.0
-gain["D"] *= 10 ** (2 / 20)  # spec: lift D slightly
+gain["D"] *= 10 ** (1 / 20)  # lift D slightly
 music = sum(tracks[k] * gain[k] for k in tracks)
 # fade in 2 s, fade out last 3 s
 music[: 2 * SR] *= np.linspace(0, 1, 2 * SR)
 fo = int((END - 3) * SR); music[fo:int(END * SR)] *= np.linspace(1, 0, int(END * SR) - fo); music[int(END * SR):] = 0
-BED_REL = -8.0      # reference-leaning: bed ≈ 8 dB under voice RMS (style_notes §16)
+BED_REL = -13.0     # calmer bed (user feedback): ≈ 13 dB under the voice RMS, still continuous
 music = music * 10 ** ((v_rms + BED_REL - db(music[: int((END - 4) * SR)])) / 20)
 music = music * 10 ** (-4 * sm / 20)   # sidechain duck 4 dB under speech
 for (a0, d0) in MUSIC_DIPS:                # short music silences (e.g. the comic beat in S08)

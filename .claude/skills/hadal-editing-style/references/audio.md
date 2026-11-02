@@ -2,14 +2,15 @@
 
 `scripts/audio.py <timing.json> <voice_norm.wav> <outdir>` synthesizes everything from scratch (no samples → no licensing or Content ID risk) and writes `music_bed.wav`, `sfx.wav`, `mix_raw.wav`, `sfx_cues.txt`. Edit two places per video: `which(sid)` (the music map) and the cue list (`cue(time, name, gain_db, word_tied)`), using `at(sid, word, nth)` and `st(sid)` for times.
 
-## Music (original, beatless or 60–80 BPM, no drums, no vocals, nothing busy in 1–4 kHz)
+## Music (original, calm — user feedback on video #2: the old bed with a pulse and saw-wave pads was tiring)
+No beat or pulse, no saw-wave/harsh pads, no noise rumble. Soft sine pads (`soft_pad`) that swell slowly, rare gentle notes (`soft_note` / `sparse_notes`), long reverb, nothing busy in 1–4 kHz.
 | Track | Feel | Recipe in audio.py |
 |---|---|---|
-| A Tension | dark, close, pulsing | sub drone D1/D2 + dark low-passed pad + soft 70 BPM thump + distant 659 Hz sonar pings |
-| B Journey | curious, moving | D-lydian pad + soft low plucks at 72 BPM eighths |
-| C History | old, somber | sparse low piano (D minor) + vinyl crackle, low-passed 2.5 kHz |
-| D Reflection | calm, warm | add9 pad + soft pentatonic piano, +2 dB |
-Bed ≈ 8 dB under the voice RMS (reference-leaning; the reference's bed is clearly audible between sentences), 4 dB sidechain duck from the voice envelope, 2 s crossfades between tracks, fade in 2 s, fade out over the final 3 s.
+| A Tension | calm suspense | low D-dorian sine pad + very rare soft high "sonar" notes (every 9–14 s) |
+| B Journey | curious, open | D-lydian pad + gentle pentatonic notes every 2.6–4.2 s |
+| C History | old, somber | warm low pad + slow soft piano-like notes, barely-there crackle |
+| D Reflection | calm, warm | open D add9 pad + soft high notes, +1 dB |
+Bed ≈ 13 dB under the voice RMS (≈ 16 dB in pauses), 4 dB sidechain duck, 2 s crossfades, fade in 2 s / out 3 s. Limiter `alimiter=limit=0.76` keeps true peak ≤ −1.5 dB after AAC encoding.
 
 ## SFX (level −16 dB, ducked 4 dB under the voice; log every cue in sfx_log.txt)
 | Name | Sound | Typical use |

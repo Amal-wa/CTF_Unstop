@@ -41,10 +41,10 @@ Talk to the user in Arabic, briefly and plainly (their own playbook asks for tha
 
 ## 4. Sound (user fix #2)
 
-- Voice first. Continuous original music bed (tracks A Tension / B Journey / C History / D Reflection, see references/audio.md), ≈8 dB under the voice RMS in pauses, 4 dB sidechain duck, 2 s crossfades, fade in 2 s / out 3 s.
+- Voice first. Continuous **calm** original music bed (no beat, soft sine pads, rare gentle notes — the old pulsing bed gave viewers a headache; see references/audio.md), ≈13 dB under the voice RMS, 4 dB sidechain duck, 2 s crossfades, fade in 2 s / out 3 s.
 - **Every SFX named in the spec is mandatory** — synthesize it if no file exists, never skip silently. Add SFX only for physical actions, end of a counter/bar, chapter transitions (`whoosh`) and big reveal lines (`thud`). No SFX on ordinary label pop-ins, no constant SFX beds. About one SFX every 5–10 s, never stacked.
 - SFX level **−16 dB**, ducked **4 dB** under the voice. Write `sfx_log.txt` (time, scene, name, level).
-- Master: two-pass `loudnorm` to **−15 LUFS** (allowed −14…−16), true peak ≤ −1.5 dBTP, then `alimiter`.
+- Master: two-pass `loudnorm` to **−15 LUFS** (allowed −14…−16), then `alimiter=limit=0.76`; re-check the true peak on the final AAC file (≤ −1.5 dBTP).
 
 ## 5. No end screen (user fix #3)
 

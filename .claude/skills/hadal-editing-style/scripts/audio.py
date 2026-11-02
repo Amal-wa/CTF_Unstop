@@ -54,68 +54,64 @@ def place(buf, x, at):
     j = min(len(buf), i + len(x)); buf[i:j] += x[: j - i]
 
 # ---------------------------------------------------------------- music tracks (mono, full length, cheap)
-def track_A(n):  # tension: sub drone + dark pad + slow 70 BPM pulse + distant pings
-    t = np.arange(n) / SR
-    x = 0.5 * np.sin(2 * np.pi * 36.71 * t) + 0.35 * np.sin(2 * np.pi * 73.42 * t + 0.4 * np.sin(2 * np.pi * 0.07 * t))
-    x *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.045 * t)
-    pad = sum(saw(NOTE(m), t, 6, d) for m, d in [(38, 0.002), (45, -0.003), (53, 0.001), (50, -0.001)])
-    x += 0.18 * lp(pad, 650) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 14))
-    x += 0.15 * lp(rng.standard_normal(n), 110)
-    beat = 60 / 70
-    th = t_(0.5); thump = np.sin(2 * np.pi * (55 - 20 * th) * th) * np.exp(-th * 9)
-    for k in range(int(n / SR / beat)):
-        place(x, thump * (0.55 if k % 4 == 0 else 0.32), k * beat)
-    pt = t_(2.5); ping = np.sin(2 * np.pi * 659.3 * pt) * np.exp(-pt * 2.6) * (1 - np.exp(-pt * 300))
-    tt = 3.0
-    while tt < n / SR:
-        place(x, 0.12 * ping, tt); tt += 7 + rng.random() * 5
-    return reverb(x, 3.0, 0.3, 2)
+# ---- calm music bed (user feedback on video #2: the old bed was tiring) ----
+# No beat/pulse, no saw-wave pads, no noise rumble: soft sine pads that swell slowly, rare gentle notes, lots of space.
+def soft_pad(t, notes, lpf=700, swell=18.0, depth=0.35, seed=0):
+    r = np.random.default_rng(seed)
+    x = np.zeros_like(t)
+    for m in notes:
+        f = NOTE(m); ph = r.random() * 6.28
+        lfo = 1 - depth + depth * np.sin(2 * np.pi * t / (swell * (0.8 + 0.4 * r.random())) + ph)
+        x += (np.sin(2 * np.pi * f * t + ph) + 0.12 * np.sin(4 * np.pi * f * t + ph)) * lfo
+    return lp(x / len(notes), lpf, 2)
 
-def track_B(n):  # journey: D lydian pad + soft low plucks (72 BPM eighths)
-    t = np.arange(n) / SR
-    pad = sum(saw(NOTE(m), t, 5, d) for m, d in [(50, 0.002), (57, -0.002), (64, 0.001), (68, -0.001)])
-    x = 0.16 * lp(pad, 1000) * (0.65 + 0.35 * np.sin(2 * np.pi * t / 11))
-    x += 0.35 * np.sin(2 * np.pi * 73.42 * t)
-    seq = [50, 57, 64, 57, 54, 57, 64, 61]
-    step = 60 / 72 / 2
-    pt = t_(1.0)
-    for k in range(int(n / SR / step)):
-        f = NOTE(seq[k % len(seq)])
-        pl = (np.sin(2 * np.pi * f * pt) + 0.3 * np.sin(4 * np.pi * f * pt)) * np.exp(-pt * 4.5) * (1 - np.exp(-pt * 500))
-        place(x, 0.11 * pl * (1.0 if k % 2 == 0 else 0.7), k * step)
-    return reverb(lp(x, 1600), 2.6, 0.35, 3)
+def soft_note(f, d=4.0, vel=1.0):
+    t = t_(d)
+    x = (np.sin(2 * np.pi * f * t) + 0.18 * np.sin(4 * np.pi * f * t) + 0.05 * np.sin(6 * np.pi * f * t))
+    env = (1 - np.exp(-t * 18)) * np.exp(-t * 1.1)          # soft attack, long gentle decay
+    return lp(x * env * vel, 1600, 2)
 
-def track_C(n):  # history: sparse low piano + vinyl crackle, somber
-    t = np.arange(n) / SR
-    x = 0.12 * lp(sum(saw(NOTE(m), t, 4) for m in [38, 45, 53]), 500)
-    tt = 0.5
-    notes = [38, 45, 50, 53, 57, 60, 52, 48]
+def sparse_notes(n, scale, gap=(3.0, 5.5), vel=0.5, seed=0, start=1.5):
+    r = np.random.default_rng(seed); x = np.zeros(n); tt = start
     while tt < n / SR:
-        m = notes[rng.integers(len(notes))]
-        place(x, 0.5 * piano(NOTE(m), 4.0, 0.7 + 0.3 * rng.random()), tt)
-        if rng.random() < 0.3: place(x, 0.35 * piano(NOTE(m - 12), 4.0), tt)
-        tt += 1.6 + rng.random() * 1.0
-    crackle = np.zeros(n); idx = rng.integers(0, n, int(n / SR * 25)); crackle[idx] = rng.standard_normal(len(idx)) * 0.6
-    x += hp(crackle, 1500) * 0.5 + 0.01 * hp(rng.standard_normal(n), 3000)
-    return lp(reverb(x, 2.4, 0.3, 4), 2500)
+        m = scale[r.integers(len(scale))]
+        place(x, soft_note(NOTE(m), 4.5, vel * (0.6 + 0.4 * r.random())), tt)
+        tt += gap[0] + r.random() * (gap[1] - gap[0])
+    return x
 
-def track_D(n):  # reflection: warm D add9 pad + soft pentatonic piano
+def track_A(n):  # calm suspense: low D-dorian pad, very rare soft "sonar" notes
     t = np.arange(n) / SR
-    pad = sum(saw(NOTE(m), t, 5, d) for m, d in [(38, 0.001), (45, -0.002), (54, 0.002), (64, -0.001)])
-    x = 0.2 * lp(pad, 900) * (0.7 + 0.3 * np.sin(2 * np.pi * t / 13))
-    x += 0.3 * np.sin(2 * np.pi * 73.42 * t)
-    tt = 1.0; pent = [62, 64, 66, 69, 71, 74]
-    while tt < n / SR:
-        place(x, 0.22 * piano(NOTE(pent[rng.integers(len(pent))]), 3.5, 0.6), tt); tt += 2.2 + rng.random() * 1.6
-    return reverb(lp(x, 1800), 3.2, 0.4, 5)
+    x = 0.9 * soft_pad(t, [50, 57, 62, 65], lpf=600, swell=20, seed=1) + 0.25 * np.sin(2 * np.pi * NOTE(38) * t) * (0.8 + 0.2 * np.sin(2 * np.pi * t / 23))
+    x += sparse_notes(n, [74, 77, 81], gap=(9.0, 14.0), vel=0.18, seed=2, start=4.0)
+    return reverb(x, 3.5, 0.45, 2)
+
+def track_B(n):  # curious, open: D-lydian pad + gentle pentatonic notes
+    t = np.arange(n) / SR
+    x = 0.9 * soft_pad(t, [50, 57, 64, 68], lpf=800, swell=16, seed=3)
+    x += sparse_notes(n, [62, 64, 66, 69, 71, 74], gap=(2.6, 4.2), vel=0.28, seed=4)
+    return reverb(x, 3.2, 0.45, 3)
+
+def track_C(n):  # history: warm low pad + slow soft piano, barely-there crackle
+    t = np.arange(n) / SR
+    x = 0.8 * soft_pad(t, [45, 52, 57, 60], lpf=550, swell=22, seed=5)
+    x += sparse_notes(n, [57, 60, 62, 64, 69], gap=(3.2, 5.0), vel=0.3, seed=6)
+    crackle = np.zeros(n); idx = rng.integers(0, n, int(n / SR * 6)); crackle[idx] = rng.standard_normal(len(idx)) * 0.15
+    x += hp(crackle, 2500) * 0.25
+    return lp(reverb(x, 3.0, 0.4, 4), 2200)
+
+def track_D(n):  # reflection: warm open D major add9 pad + soft high notes
+    t = np.arange(n) / SR
+    x = 0.9 * soft_pad(t, [50, 54, 57, 64], lpf=900, swell=18, seed=7)
+    x += sparse_notes(n, [66, 69, 71, 74, 76], gap=(3.0, 4.8), vel=0.26, seed=8)
+    return reverb(x, 3.8, 0.5, 5)
 
 # which track per scene (spec 3.2)
 def which(sid):
     k = int(sid[1:])
-    if 16 <= k <= 25: return "B"
-    if 32 <= k <= 37: return "C"
+    if 17 <= k <= 24: return "B"
+    if 27 <= k <= 30 or 32 <= k <= 36: return "C"
     if k >= 44: return "D"
-    return "A"
+    return "A"   # S01–S16, S25–S26, S31, S37–S43
 
 # ---------------------------------------------------------------- word triggers (mirrors lib.tsx)
 NUMS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "ten": "10", "twelve": "12", "thirteen": "13", "seventeen": "17", "hundred": "100", "thousand": "1000"}
@@ -194,61 +190,107 @@ def echo(x, delays=(0.28, 0.56), gains=(0.45, 0.2)):
     for d, g in zip(delays, gains): place(y, x * g, d)
     return y
 
+def sfx_prick():
+    t = t_(0.18); click = np.sin(2 * np.pi * 3200 * t) * np.exp(-t * 400)
+    whisper = hp(rng.standard_normal(len(t)), 5000) * np.exp(-t * 28) * 0.35
+    return fades(click + whisper, 0.0005, 0.01)
+def sfx_fire():
+    t = t_(0.16); n = rng.standard_normal(len(t)); out = np.zeros_like(t); seg = 256
+    for i in range(0, len(t), seg):
+        f = 3500 * (1 - i / len(t)) + 700
+        out[i:i + seg] = bp(n[max(0, i - 1024):i + seg], f * 0.6, min(f * 1.4, 20000))[-len(n[i:i + seg]):]
+    click = np.sin(2 * np.pi * 1500 * t) * np.exp(-t * 300) * 0.5
+    return fades(out * np.exp(-t * 22) + click, 0.001, 0.02)
+def sfx_itch(d=1.8):
+    out = np.zeros(int(d * SR))
+    for k in range(260):
+        L = int(0.004 * SR); g = bp(rng.standard_normal(L), 2500, 7000) * np.hanning(L)
+        place(out, g * (0.3 + 0.7 * rng.random()), rng.random() * (d - 0.01))
+    env = np.sin(np.pi * np.arange(len(out)) / len(out)) ** 0.7
+    return fades(out * env, 0.02, 0.05)
+def sfx_waves(d=4.0):
+    t = t_(d); n = lp(rng.standard_normal(len(t)), 900) + 0.3 * hp(lp(rng.standard_normal(len(t)), 4000), 1500)
+    env = 0.25 + 0.75 * np.clip(np.sin(np.pi * t / 2.2) ** 2, 0, 1)
+    return fades(n * env * np.minimum(1, t / 0.5), 0.3, 0.8)
+def sfx_pen(d=1.4):
+    out = np.zeros(int(d * SR)); tt = 0.05
+    while tt < d - 0.2:
+        L = int((0.08 + rng.random() * 0.12) * SR); x = bp(rng.standard_normal(L), 2000, 6000)
+        x *= (0.5 + 0.5 * np.abs(np.sin(np.arange(L) / SR * 2 * np.pi * (25 + rng.random() * 15)))) * np.hanning(L)
+        place(out, x * 0.8, tt); tt += L / SR + 0.03 + rng.random() * 0.05
+    return fades(out, 0.01, 0.05)
+
 LIB = {"bump": sfx_bump, "heartbeat": sfx_heart, "sonar": sfx_sonar, "whoosh": sfx_whoosh, "strike": sfx_strike, "thud": sfx_thud, "tick": sfx_tick,
        "splash": sfx_splash, "jaw": sfx_jaw, "paper": sfx_paper, "bubbles": sfx_bubbles, "rush": sfx_rush, "golf": sfx_golf,
-       "splash_small": lambda: sfx_splash(0.6, 3), "bump_echo": lambda: echo(sfx_bump())}
-LEVEL = {"bump": -19, "heartbeat": -24, "sonar": -27, "whoosh": -27, "strike": -26, "thud": -21, "tick": -27, "splash": -25, "jaw": -21,
-         "paper": -28, "bubbles": -31, "rush": -30, "golf": -26, "splash_small": -29, "bump_echo": -25}
+       "splash_small": lambda: sfx_splash(0.6, 3), "bump_echo": lambda: echo(sfx_bump()),
+       "prick": sfx_prick, "fire": sfx_fire, "itch": sfx_itch, "waves": sfx_waves, "pen": sfx_pen, "swish": lambda: sfx_whoosh(0.45),
+       "waves_old": lambda: lp(sfx_waves(3.5), 1500), "heartbeat_once": lambda: sfx_heart(1),
+       "itch_long": lambda: fades(sfx_itch(max(1.0, ITCH_LONG))[: int(max(1.0, ITCH_LONG) * SR)], 0.02, 0.004)}
+# video #2 Fix 2: SFX at −16 dB (soft ticks and very quiet textures lower), ducked 4 dB under the voice
+LEVEL = {"bump": -16, "heartbeat": -18, "sonar": -18, "whoosh": -17, "strike": -16, "thud": -16, "tick": -21, "splash": -17, "jaw": -16,
+         "paper": -17, "bubbles": -20, "rush": -19, "golf": -17, "splash_small": -19, "bump_echo": -18,
+         "prick": -16, "fire": -16, "itch": -24, "waves": -22, "pen": -18, "swish": -19,
+         "waves_old": -24, "heartbeat_once": -18, "itch_long": -23}
 
-# (time_seconds, sfx, gain_db, word_tied)
+# (time_seconds, sfx, gain_db, word_tied, scene)
 cues = []
-def cue(time, name, g=0.0, word=True): cues.append((time, name, g, word))
-cue(st("S01") + 0.6, "bubbles", -4, False)
-cue(at("S02", "ocean") + 0.25, "tick"); cue(at("S02", "fresh") + 0.25, "tick")
-cue(at("S03", "bumps"), "bump")
-cue(st("S04") + 0.2, "heartbeat", 0, False)
-cue(at("S05", "exactly"), "sonar")
-cue(st("S06") + 0.05, "whoosh", 0, False)
-cue(at("S07", "category"), "thud"); cue(at("S07", "strongest"), "tick"); cue(at("S07", "murky"), "tick")
-cue(at("S08", "leave"), "tick")
-cue(st("S10") - 0.35, "whoosh", 0, False)
-cue(at("S11", "females"), "tick")
-cue(at("S12", "top") + 0.1, "thud")
-cue(at("S13", "newtons"), "jaw")
-cue(at("S15", "mouth"), "jaw")
-cue(st("S16") - 0.3, "whoosh", 0, False)
-for w in [None, "harbors", "rivers", "lakes"]:
-    cue(st("S17") + 0.05 if w is None else at("S17", w), "tick")
-cue(at("S20", "river"), "tick")
-cue(at("S21", "alton"), "tick")
-cue(at("S22", "amazon") + 0.3, "tick")
-j = at("S23", "jumping"); cue(j - 0.2 + 0.62, "splash_small", 0, False); cue(j + 1.1 + 0.62, "splash_small", 0, False)
-cue(at("S24", "1996"), "rush", 0, False)
-b = at("S25", "ball"); cue(b - 1.2, "golf", 0, False); cue(b, "splash_small", 0, False)
-cue(st("S26") - 0.3, "whoosh", 0, False)
-cue(at("S27", "vibrations"), "sonar", -4)
-cue(st("S29") + 1.0, "bump_echo", 0, False)
-cue(at("S30", "bite"), "bump")
+def cue(time, name, g=0.0, word=True):
+    sid = max((x for x in T["scenes"] if x["start"] <= time + 1e-6), key=lambda x: x["start"])["id"]
+    cues.append((time, name, g, word, sid))
+# --- Cold open
+cue(st("S01") + 0.3, "waves", 0, False)
+for w in ["jellyfish", "sharks", "shell"]: cue(at("S03", w) + 0.15, "tick")          # ✓ appears 150 ms after the word
+cue(at("S04", "prick"), "prick")
+cue(at("S05", "itch"), "itch", 0, False)
+cue(at("S05", "hold"), "heartbeat", -2, False)
+# --- Not just a shell
+cue(st("S06") - 0.3, "whoosh", 0, False)
+cue(at("S07", "category"), "thud")
+for w in ["fastest", "insulin", "antivenom"]: cue(at("S07", w), "tick")
+# S08: 0.5 s of silence (music dip) handled below
+cue(st("S10") - 0.3, "whoosh", 0, False)                                              # chapter: The slowest hunter
+# --- The slowest hunter
+cue(at("S11", "fast"), "swish", 0, False); cue(at("S11", "dart"), "swish", -2, False)
+cue(at("S13", "cheats"), "thud", -4)
+cue(at("S15", "fires"), "fire")
+# --- The poison cloud
+cue(st("S17") - 0.3, "whoosh", 0, False)
+cue(at("S19", "releases"), "whoosh", -6, False)                                       # soft airy hiss
+cue(at("S20", "insulin"), "sonar", -3)                                                # HUD lock-on
+cue(at("S23", "fire"), "fire", -5)
+# --- The itch
+cue(st("S25") - 0.3, "whoosh", 0, False)
+s26 = st("S26"); n200 = at("S26", "200") - s26
+for k in range(0, 200, 20): cue(s26 + 0.2 + k / 200 * max(0.6, n200 - 0.2), "tick", -5, False)
+cue(at("S27", "let's"), "paper", 0, False)
+cue(at("S28", "woman"), "waves_old", 0, False)
+i29 = at("S29", "itch"); d29 = at("S29", "died") - 0.3
+cues.append((i29, "itch_long", 0, False, "S29")); ITCH_LONG = d29 - i29              # stops abruptly, then ~1 s near silence
+cue(at("S30", "naturalist"), "pen", 0, False)
+cue(at("S31", "that's", 2), "heartbeat_once", 0, False)
+# --- Has it happened since?
 cue(st("S32") - 0.3, "whoosh", 0, False)
-cue(at("S33", "july") - 0.1, "paper")
-cue(at("S36", "brackish"), "tick")
-cue(at("S37", "prove"), "paper")
-cue(st("S38") - 0.3, "whoosh", 0, False)
-cue(at("S38", "bumps"), "bump", -5)
-d39 = en("S39") - st("S39"); cue(st("S39") + 1.2, "splash", 0, False); cue(st("S39") + d39 - 1.3 + 0.2, "strike", 0, False)
-d40 = en("S40") - st("S40"); cue(st("S40") + 1.5, "sonar", 0, False); cue(st("S40") + d40 - 1.3 + 0.2, "strike", 0, False)
-back41 = min(at("S41", "resort") - 0.3, en("S41") - 1.0); cue(back41 + 0.2, "strike", -5, False)
-cue(st("S42") + 1.3, "bubbles", -2, False)
-cue(at("S43", "first"), "thud")
-cue(st("S44") - 0.2, "whoosh", 0, False)
-for w in ["white", "tiger", "bull"]: cue(at("S45", w), "tick")
-s46 = st("S46"); stt = at("S46", "study") - s46; hund = at("S46", "100") - s46
-f0 = max(0.6, stt); fl = max(0.8, hund + 1.2 - stt)
-for k in range(0, 100, 5): cue(s46 + f0 + k / 100 * fl, "tick", -6, False)
-cue(at("S47", "against"), "thud")
-cue(st("S51") - 0.3, "whoosh", -3, False)
-cue(at("S53", "bump"), "bump")
-
+s33 = st("S33"); n36 = at("S33", "36")
+for k in range(0, 36, 6): cue(n36 + k * 0.025 * 1.0, "tick", -5, False)
+cue(at("S34", "geography"), "thud", -4)
+cue(at("S36", "myth"), "paper")
+# --- What would you do?
+cue(st("S37") - 0.3, "whoosh", 0, False)
+cue(at("S37", "feel"), "itch", 0, False)
+for sid, back in [("S38", 1.2), ("S39", 1.2), ("S40", 0.8)]:
+    cue(en(sid) - back + (0.2 if back > 1 else 0.1), "strike", 0, False)
+for w in ["press", "keep", "hospital"]: cue(at("S41", w), "tick")
+cue(at("S43", "up"), "thud")
+# --- The surprising part
+cue(st("S44") - 0.3, "whoosh", 0, False)
+s48 = st("S48")
+for w, mn in [("studied", 1.6), ("copied", 2.1), ("medicine", 2.6)]: cue(s48 + max(mn, at("S48", w) - s48), "tick", 0, False)
+# --- Ending
+cue(st("S51") - 0.3, "whoosh", -4, False)
+cue(st("S51") + 0.6, "waves", 0, False)
+cue(at("S53", "picture"), "tick", 2)                                                  # camera click
+cue(st("S54") + 4.0, "waves", 2, False)                                               # the wave washes over the shell
+MUSIC_DIPS = [(st("S08"), 0.5), (d29 + 0.02, 1.0)]
 # ---------------------------------------------------------------- build
 voice, vsr = sf.read(VOICE)
 assert vsr == SR, vsr
@@ -282,28 +324,33 @@ for i, (w, a, b_) in enumerate(segs):
     if i < len(segs) - 1: g[ib - int(XF * SR):ib] = np.linspace(1, 0, int(XF * SR))
     gain[w] = np.maximum(gain[w], g)
 gain["C"] *= 1.0
-gain["D"] *= 10 ** (2 / 20)  # spec: lift D slightly
+gain["D"] *= 10 ** (1 / 20)  # lift D slightly
 music = sum(tracks[k] * gain[k] for k in tracks)
 # fade in 2 s, fade out last 3 s
 music[: 2 * SR] *= np.linspace(0, 1, 2 * SR)
 fo = int((END - 3) * SR); music[fo:int(END * SR)] *= np.linspace(1, 0, int(END * SR) - fo); music[int(END * SR):] = 0
-BED_REL = -8.0      # reference-leaning: bed ≈ 8 dB under voice RMS (style_notes §16)
+BED_REL = -13.0     # calmer bed (user feedback): ≈ 13 dB under the voice RMS, still continuous
 music = music * 10 ** ((v_rms + BED_REL - db(music[: int((END - 4) * SR)])) / 20)
 music = music * 10 ** (-4 * sm / 20)   # sidechain duck 4 dB under speech
+for (a0, d0) in MUSIC_DIPS:                # short music silences (e.g. the comic beat in S08)
+    i0, i1, f = int(a0 * SR), int((a0 + d0) * SR), int(0.06 * SR)
+    music[i0 - f:i0] *= np.linspace(1, 0, f)[:, None] if music.ndim > 1 else np.linspace(1, 0, f)
+    music[i0:i1] = 0
+    music[i1:i1 + f] *= np.linspace(0, 1, f)[:, None] if music.ndim > 1 else np.linspace(0, 1, f)
 
 # sfx
 sfx = np.zeros(N, np.float32)
 cache = {}
 log = []
-for (tm, name, g, word) in sorted(cues):
+for (tm, name, g, word, sid) in sorted(cues):
     if name not in cache:
         x = LIB[name](); pk = np.argmax(np.abs(x)); w0 = max(0, pk - int(0.05 * SR))
         cache[name] = norm_rms(x, LEVEL[name] + 0) if False else x * 10 ** ((LEVEL[name] - db(x[w0:w0 + int(0.3 * SR)])) / 20)
     x = cache[name] * 10 ** (g / 20)
     i = int(tm * SR)
-    duck = 10 ** (-6 * sm[min(N - 1, i)] / 20) if word else 1.0
+    duck = 10 ** (-4 * sm[min(N - 1, i)] / 20)
     place(sfx, (x * duck).astype(np.float32), tm)
-    log.append(f"{tm:8.2f}s  {name:12s} {g:+.0f} dB  {'word-tied' if word else ''}")
+    log.append(f"{int(tm // 60)}:{tm % 60:05.2f}  {sid}  {name:10s} {LEVEL[name] + g:+.0f} dB")
 
 stereo = lambda m, w=0.0: np.stack([m * (1 - w), m * (1 + w)], 1)
 mus_st = np.stack([music, signal.sosfilt(signal.butter(1, 0.5, "high", fs=SR, output="sos"), music) * 0.0 + np.roll(music, int(0.012 * SR))], 1)
@@ -311,5 +358,5 @@ mix = stereo(voice) + mus_st + stereo(sfx)
 sf.write(f"{OUT}/music_bed.wav", mus_st.astype(np.float32), SR)
 sf.write(f"{OUT}/sfx.wav", sfx.astype(np.float32), SR)
 sf.write(f"{OUT}/mix_raw.wav", mix.astype(np.float32), SR, subtype="FLOAT")
-open(f"{OUT}/sfx_cues.txt", "w").write("\n".join(log) + "\n")
+open(f"{OUT}/sfx_log.txt", "w").write("time      scene  sfx        level\n" + "\n".join(log) + "\n")
 print("voice rms", round(v_rms, 1), "music rms", round(db(music[: int((END - 4) * SR)]), 1), "cues", len(log), "duration", round(N / SR, 2))
