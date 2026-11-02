@@ -37,7 +37,7 @@ Talk to the user in Arabic, briefly and plainly (their own playbook asks for tha
 - **No abrupt camera jumps (fix #4):** reframes are eased camera moves of ≈0.7 s (built into BeatCam), never instant zoom jumps. Between scenes use the 0.35 s cross-dissolve in `Main.tsx`; content cuts inside a scene (e.g. footage → animation) stay hard cuts.
 - **Zoom only goes IN within a scene (fix #5):** wide → closer → closer; once close, change by **panning** to another subject at the same zoom. Never zoom back out inside a scene — the next scene (after the dissolve) starts wide again. BeatCam enforces this (running maximum of the zoom, max 2.4×); for dark/low-contrast scenes use `strong` (progressive push-in 1.0 → 1.85 + pans).
 - Snappy text: label in **150 ms**, out **100 ms**, pop-ins **150 ms**; slow push ≤ 5 % inside each beat; labels grow ~6 % while held.
-- After rendering run `tools/gaps.py video.mp4 0.08` and `… 0.03`. The strict 0.08 threshold under-counts changes in dark or thin-line scenes; check those stretches by eye (1 fps frame strip) and report both numbers honestly.
+- After rendering run `scripts/static_check.py video.mp4 3 2.0` (compares every frame with the frame 3 s later; must report 0 unchanged stretches). Scene-cut detectors (`gaps.py`, `select=gt(scene,…)`) only count hard cuts, so they no longer measure this smooth-camera style; use them only as a secondary number and say so.
 
 ## 4. Sound (user fix #2)
 
@@ -53,7 +53,7 @@ No "THANKS FOR WATCHING" layout, no WATCH NEXT box, no logo/profile. The video e
 ## 6. QA before delivery
 
 - Scene table (start/end/duration), missing cues, scenes < 1.5 s or > 15 s.
-- Longest-gap check (section 3) and `freezedetect=n=0.0008:d=3` → must find nothing.
+- `static_check.py` (section 3) → 0 unchanged stretches, and `freezedetect=n=0.0008:d=3` → must find nothing.
 - 8 stills at 5–95 % next to matching reference frames (diver, data viz, HUD, history…): fix anything less like the reference (label size, colours, line weight, motion).
 - Legibility, 90 % safe area, no empty-box glyphs, loudness numbers.
 - Re-render only broken frame ranges, then splice with `overlay=enable='between(t,a,b)'` (use **t**, not n) and re-mux.

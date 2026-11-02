@@ -7,6 +7,8 @@ import { FootageSlot } from "../components/footage";
 import { BeatCam, beatIndex, beatTimes, ConeShell, ConeSnail, Hand, JellyIcon, Legs, RayIcon, SharkIcon, Shallows } from "../components/cone";
 import { Fin } from "../components/icons";
 
+const W1 = { z: 1, x: 960, y: 540 };
+
 // ---------- shared environments ----------
 /** night reef: deep ocean bg + dark sandy floor + flat coral/rock shapes (spec 2.1) */
 export const NightReef: React.FC<{ floorY?: number }> = ({ floorY = 820 }) => (
@@ -169,10 +171,11 @@ export const S04: React.FC = () => {
   const beats = beatTimes([up, feel, prick, mos, bar], dur);
   const shake = t > prick && t < prick + 0.25 ? Math.sin(t * 120) * 1 : 0;
   const lift = range(t, [up, up + 0.5], [80, 0], easeInOut);
-  const fr = [{ z: 1, x: 960, y: 540 }, { z: 1.05, x: 960, y: 560 }, { z: 1.9, x: 900, y: 520 }, { z: 2.6, x: 975, y: 625 }, { z: 1.15, x: 960, y: 560 }, { z: 3.4, x: 975, y: 630 }, { z: 1.0, x: 960, y: 540 }];
+  // zoom only moves in: hand+shell → palm → the prick → close on the dot → pan to the shell
+  const fr = [W1, { z: 1.0, x: 960, y: 560 }, { z: 1.4, x: 940, y: 570 }, { z: 1.9, x: 975, y: 620 }, { z: 2.4, x: 975, y: 628 }, { z: 2.4, x: 860, y: 520 }];
   return (
     <AbsoluteFill style={{ transform: `translate(${shake}px, ${-shake}px)` }}>
-      <BeatCam beats={[0, ...beats.filter((b) => b > 0)]} frames={fr}>
+      <BeatCam bySeg beats={beats} frames={fr}>
         <Shallows surfaceY={980} sandY={1400} shore={false} rays={false} />
         <Svg>
           <g transform={`translate(0,${lift})`}>
@@ -257,10 +260,11 @@ export const S07: React.FC = () => {
   const cat = at("category"), fast = at("fastest"), ins = at("insulin"), anti = at("antivenom");
   const beats = beatTimes([cat, fast, ins, anti], dur);
   const sx = range(t, [0, 1.4], [-300, 430], easeInOut);
-  const fr = [{ z: 1, x: 960, y: 540 }, { z: 2.6, x: 470, y: 730 }, { z: 1, x: 960, y: 540 }, { z: 3.0, x: 560, y: 720 }, { z: 1, x: 960, y: 540 }, { z: 2.4, x: 420, y: 740 }, { z: 1, x: 960, y: 540 }];
+  // zoom only moves in, one step per claim: wide → snail → closer → shell pattern → siphon
+  const fr = [W1, { z: 1.3, x: 640, y: 680 }, { z: 1.65, x: 560, y: 700 }, { z: 2.0, x: 500, y: 720 }, { z: 2.4, x: 470, y: 735 }];
   return (
     <AbsoluteFill>
-      <BeatCam beats={beats} frames={fr}>
+      <BeatCam bySeg beats={beats} frames={fr}>
         <NightReef floorY={800} />
         <Svg>
           <ConeSnail x={sx} y={760} s={0.85} id="s7" />
