@@ -32,9 +32,12 @@ export const BeatCam: React.FC<React.PropsWithChildren<{ beats: number[]; frames
   const f = frames[i % frames.length];
   const t0 = beats[i];
   const t1 = beats[i + 1] ?? t0 + 2.5;
-  const s = f.z * (1 + push * clamp((t - t0) / Math.max(0.5, t1 - t0)));
+  const s = Math.max(1, f.z * (1 + push * clamp((t - t0) / Math.max(0.5, t1 - t0))));
+  // keep the frame covered: never pan past the world's edges (no black borders)
+  const tx = Math.min(0, Math.max(1920 - 1920 * s, 960 - f.x * s));
+  const ty = Math.min(0, Math.max(1080 - 1080 * s, 540 - f.y * s));
   return (
-    <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${960 - f.x * s}px, ${540 - f.y * s}px) scale(${s})` }}>
+    <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${s})` }}>
       {children}
     </AbsoluteFill>
   );
