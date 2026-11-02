@@ -105,9 +105,9 @@ export const prog = (t: number, t0: number, d: number, e = easeOut) => e(clamp((
 export const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 export const range = (t: number, ins: number[], outs: number[], e = ease) =>
   interpolate(t, ins, outs, { easing: e, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-/** spring-ish pop 0.9 -> 1 in 180ms */
+/** spring-ish pop 0.9 -> 1 in 150ms (video #2 Fix 1) */
 export const pop = (t: number, t0: number) => {
-  const p = clamp((t - t0) / 0.18);
+  const p = clamp((t - t0) / 0.15);
   return p <= 0 ? 0 : 0.9 + 0.1 * Easing.out(Easing.back(2.2))(p);
 };
 export const fadeIn = (t: number, t0: number, d = 0.2) => clamp((t - t0) / d);

@@ -49,10 +49,10 @@ export const Label: React.FC<{
   shadow?: boolean;
 }> = ({ text, t0, t1, pos = "bottom", accent, underline, size, color, grow = true, maxWidth = 1600, shadow = true }) => {
   const t = useT();
-  if (t < t0 || (t1 !== undefined && t > t1 + 0.15)) return null;
+  if (t < t0 || (t1 !== undefined && t > t1 + 0.1)) return null;
   const fs = size ?? (pos === "bottom" ? 54 : 44);
-  const pin = prog(t, t0, 0.22);
-  const out = t1 !== undefined ? 1 - clamp((t - t1) / 0.15) : 1;
+  const pin = prog(t, t0, 0.15);
+  const out = t1 !== undefined ? 1 - clamp((t - t1) / 0.1) : 1;
   const ul = underline ?? accent;
   const g = grow ? 1 + 0.06 * clamp((t - t0) / 4.5) : 1;
   const col = color ?? (accent ? C.accent : C.white);
@@ -83,7 +83,7 @@ export const Label: React.FC<{
               left: "-0.15em",
               bottom: "-0.22em",
               height: Math.max(3, fs * 0.075),
-              width: `calc((100% + 0.3em) * ${prog(t, t0, 0.15)})`,
+              width: `calc((100% + 0.3em) * ${prog(t, t0, 0.12)})`,
               background: col,
             }}
           />
@@ -118,7 +118,7 @@ export const Caption: React.FC<{ text: string; t0: number; t1?: number; x: numbe
         fontWeight: 600,
         fontSize: size,
         color,
-        opacity: prog(t, t0, 0.25),
+        opacity: prog(t, t0, 0.15),
         whiteSpace: "pre",
         letterSpacing: upper ? "0.06em" : "0.01em",
         textTransform: upper ? "uppercase" : "none",
@@ -144,8 +144,8 @@ export const CheckIcon: React.FC<{ size?: number; color?: string; cross?: boolea
 export const Chip: React.FC<{ text: string; t0: number; t1?: number; y?: number; check?: boolean; cross?: boolean; tick?: number }> = ({ text, t0, t1, y = 930, check = true, cross, tick }) => {
   const t = useT();
   if (t < t0 || (t1 !== undefined && t > t1)) return null;
-  const p = prog(t, t0, 0.43, easeOut);
-  const ck = tick ?? t0 + 0.25;
+  const p = prog(t, t0, 0.25, easeOut);
+  const ck = tick ?? t0 + 0.15;
   return (
     <div
       style={{
@@ -166,7 +166,7 @@ export const Chip: React.FC<{ text: string; t0: number; t1?: number; y?: number;
       }}
     >
       <span style={{ whiteSpace: "pre" }}><Rich text={text} base={C.white} /></span>
-      {(check || cross) && <div style={{ transform: `scale(${t >= ck ? 0.9 + 0.1 * prog(t, ck, 0.18) : 0})` }}><CheckIcon cross={cross} size={50} /></div>}
+      {(check || cross) && <div style={{ transform: `scale(${t >= ck ? 0.9 + 0.1 * prog(t, ck, 0.15) : 0})` }}><CheckIcon cross={cross} size={50} /></div>}
     </div>
   );
 };
@@ -178,7 +178,7 @@ export const ClaimRows: React.FC<{ rows: { text: string; t0: number; accent?: bo
     <>
       {rows.map((r, i) => {
         if (t < r.t0) return null;
-        const p = prog(t, r.t0, 0.2);
+        const p = prog(t, r.t0, 0.15);
         return (
           <div
             key={i}
@@ -249,7 +249,7 @@ export const Tag: React.FC<{ text: string; t0: number; x?: number; y?: number; l
         left: x,
         top: y,
         transform: "translate(-50%,-50%)",
-        opacity: prog(t, t0, 0.25),
+        opacity: prog(t, t0, 0.15),
         background: light ? "rgba(59,47,37,0.85)" : "rgba(10,16,20,0.8)",
         color: light ? C.paper : "#D5D8D9",
         padding: "8px 18px",
@@ -302,7 +302,7 @@ export const ListBuilder: React.FC<{
               border: act || ck ? `3px solid ${C.accent}` : "3px solid transparent",
               background: act || ck ? "rgba(32,240,236,0.10)" : "transparent",
               borderRadius: 8,
-              opacity: prog(t, appear[i], 0.2),
+              opacity: prog(t, appear[i], 0.15),
               fontFamily: FONT.head,
               fontSize: 36,
               letterSpacing: "0.04em",
@@ -314,7 +314,7 @@ export const ListBuilder: React.FC<{
               {s && <span style={{ position: "absolute", left: -6, top: "52%", height: 5, width: `calc((100% + 12px) * ${sp})`, background: col }} />}
             </span>
             {ck && (
-              <div style={{ marginLeft: "auto", transform: `scale(${0.9 + 0.1 * prog(t, checked!.t0, 0.18)})` }}>
+              <div style={{ marginLeft: "auto", transform: `scale(${0.9 + 0.1 * prog(t, checked!.t0, 0.15)})` }}>
                 <CheckIcon size={44} />
               </div>
             )}

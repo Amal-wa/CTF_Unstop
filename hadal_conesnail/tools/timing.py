@@ -15,7 +15,16 @@ NUM = {"one":"1","hundred":"100","million":"1000000"}
 def norm(s):
     s = re.sub(r"[^a-z0-9']", "", s.lower().replace("’","'"))
     return NUM.get(s, s)
-def main(words_path, out_path):
+def cues_from_script(path, n=4):
+    """first n words of each `[Sxx]` paragraph of the numbered script"""
+    out = []
+    for m in re.finditer(r"`\[S(\d\d)\]`\s*(.+)", open(path, encoding="utf-8").read()):
+        out.append(" ".join(m.group(2).split()[:n]))
+    return out
+
+def main(words_path, out_path, script=None):
+    global CUES
+    if script: CUES = cues_from_script(script)
     W = json.load(open(words_path)); toks = [norm(w["w"]) for w in W]
     # whisper writes "100 million" as one or two tokens; expand cue numbers likewise
     pos, res, log = 0, [], []
@@ -36,7 +45,7 @@ def main(words_path, out_path):
             a = max(k for k in range(i) if starts[k] is not None); b = min(k for k in range(i+1, len(starts)) if starts[k] is not None)
             starts[i] = starts[a] + (starts[b]-starts[a])*(i-a)/(b-a)
     audio_end = W[-1]["e"]
-    ends = starts[1:] + [max(audio_end + 1.0, starts[-1] + 12.0)]
+    ends = starts[1:] + [max(audio_end + 1.0, starts[-1] + float(__import__("os").environ.get("MIN_LAST", "12")))]
     table = [{"id": f"S{i+1:02d}", "start": round(s,3), "end": round(e,3), "dur": round(e-s,3), "cueIndex": res[i]} for i,(s,e) in enumerate(zip(starts, ends))]
     json.dump({"scenes": table, "audioEnd": audio_end, "log": log}, open(out_path, "w"), indent=1)
     print(f"{'ID':4s} {'start':>8s} {'end':>8s} {'dur':>6s}  flag")
@@ -44,4 +53,4 @@ def main(words_path, out_path):
         f = "SHORT<1.5" if t["dur"] < 1.5 else ("LONG>15" if t["dur"] > 15 else ("beat>7" if t["dur"] > 7 else ""))
         print(f"{t['id']:4s} {t['start']:8.2f} {t['end']:8.2f} {t['dur']:6.2f}  {f}")
     for l in log: print(l)
-if __name__ == "__main__": main(sys.argv[1], sys.argv[2])
+if __name__ == "__main__": main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

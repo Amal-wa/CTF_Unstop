@@ -121,7 +121,7 @@ export const Particles: React.FC<{ silt?: boolean; seed?: number; top?: number; 
 /** Slow push-in / drift camera (style_notes §7). */
 export const Camera: React.FC<
   React.PropsWithChildren<{ from?: number; to?: number; dur?: number; t0?: number; ox?: number; oy?: number; dx?: number; dy?: number; shake?: number }>
-> = ({ children, from = 1, to = 1.08, dur = 6, t0 = 0, ox = 960, oy = 540, dx = 0, dy = 0, shake = 0 }) => {
+> = ({ children, from = 1, to = 1.06, dur = 2.5, t0 = 0, ox = 960, oy = 540, dx = 0, dy = 0, shake = 0 }) => {
   const t = useT();
   const p = Math.min(1, Math.max(0, (t - t0) / dur));
   const s = from + (to - from) * p;
