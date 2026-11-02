@@ -84,7 +84,7 @@ export const S12: React.FC = () => {
   const cr = at("crawls"), sw = at("swims");
   return (
     <AbsoluteFill style={{ background: "#020608" }}>
-      <BeatCam bySeg beats={beatTimes([cr, sw], dur)} frames={[W0, { z: 1.4, x: 480, y: 560 }, W0]}>
+      <BeatCam bySeg strong beats={beatTimes([cr, sw], dur)} frames={[W0, { z: 1.4, x: 480, y: 560 }, W0]}>
         <Svg>
           <rect x={0} y={0} width={950} height={1080} fill="#0A1A20" />
           <rect x={970} y={0} width={950} height={1080} fill="#0A1A20" />
@@ -121,13 +121,13 @@ export const S13: React.FC = () => {
   return (
     <AbsoluteFill>
       {t < ins ? (
-        <BeatCam bySeg beats={[0]} frames={[{ z: 1.5, x: 600, y: 720 }]}>
+        <BeatCam bySeg strong beats={[0]} frames={[{ z: 1.5, x: 600, y: 720 }]}>
           <NightReef floorY={800} />
           <Svg><ConeSnail x={600} y={760} s={0.9} id="s13" /></Svg>
         </BeatCam>
       ) : (
         <AbsoluteFill style={{ background: C.hudBg }}>
-          <BeatCam bySeg beats={beats} frames={[W0, W0, { z: 2.6, x: 900, y: 560 }, W0, { z: 1.4, x: 1180, y: 540 }, { z: 2.6, x: 1550, y: 540 }]}>
+          <BeatCam bySeg strong beats={beats} frames={[W0, W0, { z: 2.6, x: 900, y: 560 }, W0, { z: 1.4, x: 1180, y: 540 }, { z: 2.6, x: 1550, y: 540 }]}>
             <Svg>
               {Array.from({ length: 25 }).map((_, k) => <line key={k} x1={k * 80} x2={k * 80} y1={0} y2={1080} stroke={C.hud} strokeOpacity={0.06} />)}
               {!diag && <XRayShell x={960} y={540} s={4.2} glowTooth={i >= 2 ? 4 : -1} />}
@@ -178,7 +178,7 @@ export const S15: React.FC = () => {
     <AbsoluteFill>
       {t < whole ? (
         <AbsoluteFill style={{ filter: slow ? "saturate(0.3) contrast(1.15)" : undefined }}>
-          <BeatCam bySeg beats={beats} frames={[{ z: 1.6, x: 900, y: 600 }, { z: 1, x: 960, y: 540 }, { z: 2.4, x: 1050, y: 560 }, { z: 1.3, x: 960, y: 560 }, { z: 2.8, x: 1180, y: 560 }]}>
+          <BeatCam bySeg strong beats={beats} frames={[{ z: 1.6, x: 900, y: 600 }, { z: 1, x: 960, y: 540 }, { z: 2.4, x: 1050, y: 560 }, { z: 1.3, x: 960, y: 560 }, { z: 2.8, x: 1180, y: 560 }]}>
             <NightReef floorY={800} />
             <Svg>
               <ConeSnail x={480} y={740} s={1.1} id="s15" harpoon={0.85 + 0.15 * (slow ? slowP : strike)} target={[700, -110]} loaded={1} />
@@ -191,7 +191,7 @@ export const S15: React.FC = () => {
         </AbsoluteFill>
       ) : (
         <AbsoluteFill style={{ background: "#03090C" }}>
-          <BeatCam bySeg beats={beats} frames={[W0, W0, W0, W0, W0, { z: 1.3, x: 760, y: 520 }, W0, { z: 1.5, x: 1100, y: 640 }]}>
+          <BeatCam bySeg strong beats={beats} frames={[W0, W0, W0, W0, W0, { z: 1.3, x: 760, y: 520 }, W0, { z: 1.5, x: 1100, y: 640 }]}>
             <Svg>
               <rect x={360} y={420} width={1200} height={40} rx={20} fill="#1B252B" />
               <rect x={360} y={420} width={Math.max(8, 8 * prog(t, whole, 0.6))} height={40} rx={20} fill={C.accent} />
@@ -314,7 +314,7 @@ export const S20: React.FC = () => {
     <AbsoluteFill>
       {!card ? (
         <AbsoluteFill style={{ background: "#02090B" }}>
-          <BeatCam bySeg beats={beats} frames={[W0, { z: 1.4, x: 960, y: 540 }, { z: 2.4, x: 1010, y: 500 }, { z: 1.2, x: 960, y: 540 }, { z: 1.8, x: 960, y: 560 }]}>
+          <BeatCam bySeg strong beats={beats} frames={[W0, { z: 1.4, x: 960, y: 540 }, { z: 2.4, x: 1010, y: 500 }, { z: 1.2, x: 960, y: 540 }, { z: 1.8, x: 960, y: 560 }]}>
             <Svg>
               <ChemCloud x={760} y={540} t0={-3} r={700} n={240} />
               {t >= ins && <circle cx={1010} cy={500} r={14} fill={C.accent} />}
@@ -325,7 +325,7 @@ export const S20: React.FC = () => {
         </AbsoluteFill>
       ) : (
         <AbsoluteFill style={{ background: "#03090C" }}>
-          <BeatCam bySeg beats={beats} frames={[W0, W0, W0, W0, W0, W0, { z: 1.25, x: 960, y: 520 }]}>
+          <BeatCam bySeg strong beats={beats} frames={[W0, W0, W0, W0, W0, W0, { z: 1.25, x: 960, y: 520 }]}>
             <Svg>
               {[[560, "FISH INSULIN", "#9AA0A3"], [1360, "SNAIL VENOM INSULIN", C.accent]].map(([x, l, col]) => (
                 <g key={l as string} opacity={prog(t, but, 0.15)}>
@@ -355,7 +355,7 @@ export const S21: React.FC = () => {
   const tilt = 30 * prog(t, weak, 3);
   return (
     <AbsoluteFill>
-      <BeatCam bySeg beats={beats} frames={[W0, { z: 1.7, x: 1400, y: 500 }, { z: 2.0, x: 900, y: 540 }, W0, { z: 1.5, x: 880, y: 600 }, { z: 1.1, x: 960, y: 560 }]}>
+      <BeatCam bySeg strong beats={beats} frames={[W0, { z: 1.7, x: 1400, y: 500 }, { z: 2.0, x: 900, y: 540 }, W0, { z: 1.5, x: 880, y: 600 }, { z: 1.1, x: 960, y: 560 }]}>
         <NightReef floorY={800} />
         <Svg>
           <g transform={`rotate(${tilt} ${880} ${540 + tilt * 3})`}><Fish x={880 + Math.sin(t * (2 - prog(t, weak, 3) * 1.6)) * 30} y={540 + tilt * 3} s={2.0} color="#9AA3A6" /></g>
@@ -532,11 +532,12 @@ export const S28: React.FC = () => {
   const scene2 = t >= woman;
   return (
     <PaperFrame>
-      <BeatCam bySeg beats={beats} frames={scene2 ? [W0, W0, W0, W0, { z: 1.8, x: 1200, y: 560 }, { z: 2.4, x: 1250, y: 540 }] : [W0, { z: 1.6, x: 860, y: 540 }, { z: 1, x: 960, y: 540 }]}>
+      <BeatCam bySeg strong beats={beats} frames={scene2 ? [W0, W0, W0, W0, { z: 1.8, x: 1200, y: 560 }, { z: 2.4, x: 1250, y: 540 }] : [W0, { z: 1.6, x: 860, y: 540 }, { z: 1, x: 960, y: 540 }]}>
         <Svg>
           {!scene2 && <InkIslands x={960} y={560} s={1.2} draw={prog(t, 0.2, 1.6)} />}
           {scene2 && (
             <g>
+              <rect x={0} y={520} width={1920} height={240} fill="#B9A57E" opacity={0.75} />
               <path d="M0,520 L1920,520" stroke={INK} strokeWidth={4} />
               {Array.from({ length: 10 }).map((_, k) => <path key={k} d={`M${120 + k * 180},${600 + (k % 3) * 40} q 30,-12 60,0 t 60,0`} stroke={INK} strokeWidth={3} fill="none" opacity={0.6} />)}
               <path d="M0,760 C400,700 900,720 1920,690" stroke={INK} strokeWidth={4} fill="none" />
@@ -570,7 +571,7 @@ export const S29: React.FC = () => {
   const fade = prog(t, died, 0.9);
   return (
     <PaperFrame>
-      <BeatCam bySeg beats={beats} frames={[W0, { z: 2.2, x: 520, y: 640 }, { z: 1.3, x: 860, y: 520 }, { z: 1, x: 960, y: 520 }, { z: 1.1, x: 960, y: 540 }]}>
+      <BeatCam bySeg strong beats={beats} frames={[W0, { z: 2.2, x: 520, y: 640 }, { z: 1.3, x: 860, y: 520 }, { z: 1, x: 960, y: 520 }, { z: 1.1, x: 960, y: 540 }]}>
         <Svg><InkArm x={960} y={560} s={1} creep={creep} body={body} fade={fade} /></Svg>
       </BeatCam>
       <Label text="AN ITCH…" t0={itch} t1={crept - 0.1} pos="bottom" {...inkLabel} />
@@ -586,7 +587,7 @@ export const S30: React.FC = () => {
   const beats = beatTimes([nat, book, y1705, first], dur);
   return (
     <PaperFrame>
-      <BeatCam bySeg beats={beats} frames={[W0, W0, { z: 1.35, x: 960, y: 520 }, W0, { z: 1.8, x: 1100, y: 420 }]}>
+      <BeatCam bySeg strong beats={beats} frames={[W0, W0, { z: 1.35, x: 960, y: 520 }, W0, { z: 1.8, x: 1100, y: 420 }]}>
         <Svg><OldBook x={960} y={540} s={1.1} open={t >= nat ? 1 : 0} t0={nat} /></Svg>
       </BeatCam>
       <Tag text="1705" t0={y1705} x={160} y={80} light />

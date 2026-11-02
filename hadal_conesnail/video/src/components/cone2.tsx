@@ -228,7 +228,7 @@ export const InkIslands: React.FC<P & { draw: number }> = ({ draw, ...p }) => {
         });
         return (
           <g key={i}>
-            <path d={`M${pts.join(" L")} Z`} fill="none" stroke={INK} strokeWidth={4} pathLength={1} strokeDasharray={`${clamp(draw * 1.3 - i * 0.05)} 1`} strokeLinejoin="round" />
+            <path d={`M${pts.join(" L")} Z`} fill="#BFA77C" fillOpacity={clamp(draw * 1.5 - 0.5)} stroke={INK} strokeWidth={4} pathLength={1} strokeDasharray={`${clamp(draw * 1.3 - i * 0.05)} 1`} strokeLinejoin="round" />
             {draw > 0.8 && [0, 1, 2].map((k) => <path key={k} d={`M${ix - r * 0.6 + k * r * 0.4},${iy - 6} l8,-14 l8,14`} stroke={INK} strokeWidth={2.5} fill="none" opacity={0.7} />)}
           </g>
         );
@@ -241,6 +241,7 @@ export const InkIslands: React.FC<P & { draw: number }> = ({ draw, ...p }) => {
 export const InkArm: React.FC<P & { creep: number; body: number; fade?: number }> = ({ creep, body, fade = 0, ...p }) => (
   <G {...p}>
     <g opacity={1 - fade}>
+      <path d="M-420,120 C-380,60 -330,40 -280,40 L120,-40 C180,-50 240,-60 300,-140 L560,-60 L480,320 L300,320 L320,-60 C260,0 200,20 140,40 L-280,170 C-320,190 -380,200 -420,180 Z" fill="#CDB993" opacity={0.9} />
       <path d="M-420,120 C-380,60 -330,40 -280,40 L120,-40 C180,-50 240,-60 300,-140" stroke={INK} strokeWidth={5} fill="none" />
       <path d="M-420,180 C-380,200 -320,190 -280,170 L140,40 C200,20 260,0 320,-60" stroke={INK} strokeWidth={5} fill="none" />
       <path d="M-420,120 C-470,100 -520,90 -560,110 M-420,140 C-480,140 -540,150 -580,170 M-420,160 C-470,180 -520,200 -560,220 M-420,180 C-450,220 -480,250 -510,270" stroke={INK} strokeWidth={5} fill="none" />

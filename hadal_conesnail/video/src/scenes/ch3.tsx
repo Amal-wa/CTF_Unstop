@@ -30,7 +30,7 @@ export const S32: React.FC = () => {
   const { t, at, dur } = useScene();
   return (
     <AbsoluteFill style={{ background: "#03090C" }}>
-      <BeatCam bySeg beats={beatTimes([at("often")], dur)} frames={[W0, { z: 1.3, x: 960, y: 520 }]}>
+      <BeatCam bySeg strong beats={beatTimes([at("often")], dur)} frames={[W0, { z: 1.3, x: 960, y: 520 }]}>
         <Svg>
           {Array.from({ length: 25 }).map((_, k) => <line key={k} x1={k * 80} x2={k * 80} y1={0} y2={1080} stroke={C.hud} strokeOpacity={0.05} />)}
           {Array.from({ length: 14 }).map((_, k) => <line key={`h${k}`} y1={k * 80} y2={k * 80} x1={0} x2={1920} stroke={C.hud} strokeOpacity={0.05} />)}
@@ -51,7 +51,7 @@ export const S33: React.FC = () => {
   const deadIdx = [...dead];
   return (
     <AbsoluteFill style={{ background: "#03090C" }}>
-      <BeatCam bySeg beats={beats} frames={t < n141 ? [W0, { z: 1.4, x: 960, y: 520 }, W0] : [W0, W0, W0, { z: 1.0, x: 960, y: 540 }, { z: 1.15, x: 960, y: 600 }]}>
+      <BeatCam bySeg strong beats={beats} frames={t < n141 ? [W0, { z: 1.4, x: 960, y: 520 }, W0] : [W0, W0, W0, { z: 1.0, x: 960, y: 540 }, { z: 1.15, x: 960, y: 600 }]}>
         <Svg>
           {t < n141 &&
             Array.from({ length: 18 }).map((_, k) => {
@@ -83,7 +83,7 @@ export const S34: React.FC = () => {
   const p = prog(t, pts, 1.4, easeInOut);
   return (
     <AbsoluteFill style={{ background: "#03090C" }}>
-      <BeatCam bySeg beats={beats} frames={[W0, { z: 1.2, x: 1100, y: 540 }, { z: 1.4, x: 1350, y: 540 }]}>
+      <BeatCam bySeg strong beats={beats} frames={[W0, { z: 1.2, x: 1100, y: 540 }, { z: 1.4, x: 1350, y: 540 }]}>
         <Svg>
           {Array.from({ length: 36 }).map((_, i) => {
             const x0 = 300 + (i % 9) * 80, y0 = 320 + Math.floor(i / 9) * 110;
@@ -110,7 +110,7 @@ export const S35: React.FC = () => {
   const sec = Math.max(0, t - sting);
   return (
     <AbsoluteFill style={{ background: "#03090C" }}>
-      <BeatCam bySeg beats={beats} frames={[W0, { z: 1.5, x: 700, y: 520 }, W0, { z: 1.3, x: 1250, y: 440 }, { z: 1.5, x: 1250, y: 360 }, { z: 1.9, x: 1250, y: 470 }]}>
+      <BeatCam bySeg strong beats={beats} frames={[W0, { z: 1.5, x: 700, y: 520 }, W0, { z: 1.3, x: 1250, y: 440 }, { z: 1.5, x: 1250, y: 360 }, { z: 1.9, x: 1250, y: 470 }]}>
         <Svg>
           <ConeShell x={650} y={560} s={1.5} id="s35" />
           {t >= cig && <g opacity={prog(t, cig, 0.15)}><Cigarette x={1250} y={480} s={1.3} /></g>}
@@ -288,11 +288,17 @@ export const S41: React.FC = () => {
 
 // S42 — the honest answer (verdict on black)
 export const S42: React.FC = () => {
-  const { at, dur } = useScene();
+  const { t, at, dur } = useScene();
   const beats = beatTimes([at("there's"), at("beat"), at("only"), at("wears")], dur);
+  const bi = beats.filter((b) => t >= b).length - 1;
   return (
     <AbsoluteFill>
       <Water kind="black" />
+      <Svg>
+        {bi % 2 === 1 && <ChemCloud x={700} y={540} t0={-3} r={700} n={200} glow />}
+        {bi === 2 && <Lungs x={960} y={560} s={3.2} opacity={0.18} breathe={0.3} />}
+        {bi === 4 && <Lungs x={960} y={560} s={3.2} opacity={0.18} breathe={1} />}
+      </Svg>
       <BeatCam bySeg beats={beats} frames={[W0, { z: 1.08, x: 960, y: 500 }, W0, { z: 1.1, x: 960, y: 580 }, W0]} push={0.03}>
         <Label text="NO WAY TO BEAT THE VENOM" t0={at("beat")} pos={{ x: 960, y: 460 }} size={60} />
         <Label text="ONLY: STAY ALIVE UNTIL IT {WEARS OFF}" t0={at("wears")} pos={{ x: 960, y: 590 }} size={52} />
@@ -361,7 +367,7 @@ export const S45: React.FC = () => {
   if (t < cone) {
     return (
       <AbsoluteFill style={{ background: "#03090C" }}>
-        <BeatCam bySeg beats={beats} frames={[W0, W0, { z: 1.3, x: 960, y: 520 }]}>
+        <BeatCam bySeg strong beats={beats} frames={[W0, W0, { z: 1.3, x: 960, y: 520 }]}>
           <Svg>
             <line x1={260} x2={1660} y1={540} y2={540} stroke="#5A6266" strokeWidth={4} />
             <text x={260} y={610} textAnchor="middle" fontFamily={FONT.head} fontSize={34} fill={C.white}>1670</text>
@@ -378,7 +384,7 @@ export const S45: React.FC = () => {
   }
   return (
     <AbsoluteFill>
-      <BeatCam bySeg beats={beats} frames={[W0, W0, W0, { z: 1.4, x: 800, y: 760 }, { z: 1.8, x: 820, y: 780 }, { z: 1.2, x: 1000, y: 620 }, W0, { z: 1.5, x: 900, y: 700 }]}>
+      <BeatCam bySeg strong beats={beats} frames={[W0, W0, W0, { z: 1.4, x: 800, y: 760 }, { z: 1.8, x: 820, y: 780 }, { z: 1.2, x: 1000, y: 620 }, W0, { z: 1.5, x: 900, y: 700 }]}>
         <NightSand />
         <Svg>
           <g clipPath="url(#sandClip)"><ConeShell x={820} y={770} s={1.3} id="s45" /></g>
@@ -397,7 +403,7 @@ export const S46: React.FC = () => {
   const { at, dur } = useScene();
   return (
     <AbsoluteFill style={{ background: "#02090B" }}>
-      <BeatCam bySeg beats={beatTimes([at("might"), at("useful")], dur)} frames={[W0, { z: 1.4, x: 960, y: 540 }, { z: 1.8, x: 980, y: 540 }]}>
+      <BeatCam bySeg strong beats={beatTimes([at("might"), at("useful")], dur)} frames={[W0, { z: 1.4, x: 960, y: 540 }, { z: 1.8, x: 980, y: 540 }]}>
         <Svg><ChemCloud x={760} y={540} t0={-3} r={640} n={220} glow /></Svg>
       </BeatCam>
       <Label text="MOST {USEFUL?}" t0={at("useful")} pos="bottom" />
@@ -469,7 +475,7 @@ export const S49: React.FC = () => {
   const mv = range(t, [res, und], [0, 1], easeInOut);
   return (
     <AbsoluteFill style={{ background: "#03090C" }}>
-      <BeatCam bySeg beats={beats} frames={[{ z: 1.6, x: 600, y: 540 }, W0, { z: 1.3, x: 1150, y: 540 }, { z: 1.0, x: 960, y: 540 }]}>
+      <BeatCam bySeg strong beats={beats} frames={[{ z: 1.6, x: 600, y: 540 }, W0, { z: 1.3, x: 1150, y: 540 }, { z: 1.0, x: 960, y: 540 }]}>
         <Svg>
           <ChemCloud x={500} y={540} t0={-3} r={300} n={90} />
           <circle cx={600 + mv * 520} cy={540} r={16} fill={C.accent} />
@@ -527,12 +533,12 @@ export const S52: React.FC = () => {
   return (
     <AbsoluteFill>
       {!under ? (
-        <BeatCam bySeg beats={[0]} frames={[{ z: 1.1, x: 960, y: 560 }]}>
+        <BeatCam bySeg strong beats={[0]} frames={[{ z: 1.1, x: 960, y: 560 }]}>
           <Shallows surfaceY={150} sandY={790} />
         </BeatCam>
       ) : (
         <AbsoluteFill style={{ background: "#2E2A20" }}>
-          <BeatCam bySeg beats={beats} frames={[W0, W0, { z: 1.0, x: 960, y: 540 }, { z: 1.6, x: 960, y: 600 }, { z: 2.6, x: 960, y: 590 }, { z: 1.3, x: 960, y: 600 }, { z: 1.0, x: 960, y: 560 }, { z: 2.2, x: 1060, y: 630 }]}>
+          <BeatCam bySeg strong beats={beats} frames={[W0, W0, { z: 1.0, x: 960, y: 540 }, { z: 1.6, x: 960, y: 600 }, { z: 2.6, x: 960, y: 590 }, { z: 1.3, x: 960, y: 600 }, { z: 1.0, x: 960, y: 560 }, { z: 2.2, x: 1060, y: 630 }]}>
             <Svg>
               <rect x={0} y={0} width={1920} height={260} fill="#123A3E" />
               <path d="M0,260 C400,240 900,280 1920,250 L1920,1080 L0,1080 Z" fill="#3A3428" />

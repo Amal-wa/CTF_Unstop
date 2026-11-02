@@ -36,7 +36,8 @@ export const beatIndex = (beats: number[], t: number) => {
 };
 /** Hard-cut camera: each beat has its own framing (zoom z centered on x,y) + a 1.00→1.06 push. */
 /** frames are per beat; with bySeg, frames are per anchor (scene start + each trigger word) and inserted beats get an automatic reframe */
-export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: Frame[]; push?: number; bySeg?: boolean }>> = ({ beats, frames, push = 0.06, bySeg, children }) => {
+/** strong = alternate wide / tight close-up (≥ 2.3×) so every beat reads as a visible change even in dark or low-contrast scenes */
+export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: Frame[]; push?: number; bySeg?: boolean; strong?: boolean }>> = ({ beats, frames, push = 0.06, bySeg, strong, children }) => {
   const t = useT();
   const i = beatIndex(beats, t);
   let f = frames[i % frames.length];
@@ -45,6 +46,7 @@ export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: F
     const k = beats.sub[i];
     f = k === 0 ? a : a.z < 1.5 ? { z: a.z * 1.45, x: a.x + (k % 2 ? 70 : -70), y: a.y + 30 } : { z: Math.max(1, a.z * 0.6), x: a.x, y: a.y };
   }
+  if (strong) f = i % 2 ? { z: Math.max(2.3, f.z), x: f.x === 960 && f.y === 540 ? 960 + (i % 4 === 1 ? -220 : 220) : f.x, y: f.y } : { z: 1, x: 960, y: 540 };
   const t0 = beats[i];
   const t1 = beats[i + 1] ?? t0 + 2.5;
   const s = Math.max(1, f.z * (1 + push * clamp((t - t0) / Math.max(0.5, t1 - t0))));
