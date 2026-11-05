@@ -1,0 +1,14 @@
+{
+ "S01": {
+  "file": "S01.mp4",
+  "trimStart": 9.5
+ },
+ "S06": {
+  "file": "S06.mp4",
+  "trimStart": 1.0
+ },
+ "S48": {
+  "file": "S48.mp4",
+  "trimStart": 8.0
+ }
+}

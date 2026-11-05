@@ -1,0 +1,22 @@
+# media + anything derived from the reference video stays local
+input/
+analysis/frames1s/
+analysis/frames2s/
+analysis/full/
+analysis/sheets/
+analysis/model/
+analysis/*.wav
+analysis/ref_words.json
+analysis/font_compare.png
+analysis/strip_label.png
+analysis/scenes.txt
+analysis/events.txt
+analysis/transcribe.log
+video/node_modules/
+video/out/
+audio_out/
+video/public/footage/*.mp4
+HADAL_bullshark.mp4
+qa/
+video/public/full.mp4
+shorts/*.mp4

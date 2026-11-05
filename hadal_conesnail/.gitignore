@@ -1,0 +1,10 @@
+input/
+analysis/*.wav
+analysis/transcribe.log
+audio_out/
+video/node_modules/
+video/out/
+video/public/full.mp4
+video/public/footage/*.mp4
+qa/
+*.mp4
