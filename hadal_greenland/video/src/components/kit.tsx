@@ -383,3 +383,119 @@ export const Horse2: React.FC<{ x: number; y: number; s?: number; color?: string
     <circle cx={196} cy={-252} r={4} fill="#1A1614" />
   </g>
 );
+
+/** darkness everywhere except a small soft circle of visibility around (x,y) */
+export const DarkMask: React.FC<{ x: number; y: number; r: number; opacity?: number; id?: string }> = ({ x, y, r, opacity = 0.96, id = "dm" }) => (
+  <g>
+    <defs>
+      <radialGradient id={id} cx={x} cy={y} r={r} gradientUnits="userSpaceOnUse">
+        <stop offset="0.35" stopColor="#000" stopOpacity="0" />
+        <stop offset="1" stopColor="#000" stopOpacity={opacity} />
+      </radialGradient>
+    </defs>
+    <rect x={-400} y={-400} width={2720} height={1880} fill={`url(#${id})`} />
+  </g>
+);
+/** eyeball cross-section with the retina at the back (side view, light enters from the right) */
+export const EyeSection: React.FC<{ x: number; y: number; r?: number; retina?: number; ok?: number }> = ({ x, y, r = 260, retina = 1, ok = 0 }) => (
+  <g>
+    <circle cx={x} cy={y} r={r} fill="#1A2025" stroke="#8E979B" strokeWidth={6} />
+    <ellipse cx={x + r * 0.62} cy={y} rx={r * 0.2} ry={r * 0.38} fill="#C9D9DD" opacity={0.35} />
+    <path d={`M${x + r * 0.95},${y - r * 0.32} A${r * 0.34},${r * 0.34} 0 0 1 ${x + r * 0.95},${y + r * 0.32}`} fill="none" stroke="#C9D9DD" strokeWidth={5} opacity={0.6} />
+    <path d={`M${x - r * 0.35},${y - r * 0.9} A${r * 0.94},${r * 0.94} 0 0 0 ${x - r * 0.35},${y + r * 0.9}`} fill="none" stroke={C.accent} strokeWidth={22 * retina} opacity={0.4 + 0.6 * retina} strokeLinecap="round" />
+    {ok > 0 && <circle cx={x - r * 0.95} cy={y} r={r * 0.22 * ok} fill="none" stroke={C.white} strokeWidth={4} opacity={ok} />}
+    <path d={`M${x + r},${y} L${x + r * 1.5},${y - 30} M${x + r},${y} L${x + r * 1.5},${y + 30}`} stroke="#F2E6B0" strokeWidth={3} opacity={0.5} />
+  </g>
+);
+/** depth-colour column: which colours of sunlight survive with depth (blue last) */
+export const DepthColors: React.FC<{ x: number; y: number; h: number; p: number; hiBlue?: number }> = ({ x, y, h, p, hiBlue = 0 }) => {
+  const cols = [["#C3141F", 0.12], ["#E07A1F", 0.22], ["#E8C83A", 0.34], ["#3AAA5A", 0.5], ["#2F6DB5", 0.98]] as [string, number][];
+  return (
+    <g>
+      {cols.map(([c, d], i) => {
+        const w = 70;
+        const hh = h * d * p;
+        return (
+          <g key={i}>
+            <rect x={x + i * (w + 22)} y={y} width={w} height={hh} rx={10} fill={c} opacity={i === 4 ? 0.9 : 0.75} />
+            {i === 4 && hiBlue > 0 && <rect x={x + i * (w + 22) - 8} y={y - 8} width={w + 16} height={hh + 16} rx={14} fill="none" stroke={C.white} strokeWidth={4} opacity={hiBlue} />}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+export const Hourglass: React.FC<{ x: number; y: number; s?: number; p?: number }> = ({ x, y, s = 1, p = 0.5 }) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <rect x={-120} y={-200} width={240} height={20} rx={6} fill="#8C7454" />
+    <rect x={-120} y={180} width={240} height={20} rx={6} fill="#8C7454" />
+    <path d="M-100,-180 L100,-180 C100,-80 20,-30 20,0 C20,30 100,80 100,180 L-100,180 C-100,80 -20,30 -20,0 C-20,-30 -100,-80 -100,-180 Z" fill="#C9D9DD" opacity={0.15} stroke="#C9D9DD" strokeWidth={4} />
+    <path d={`M${-80 * (1 - p)},${-160 + 150 * p} L${80 * (1 - p)},${-160 + 150 * p} L0,-6 Z`} fill="#D9B870" />
+    <path d={`M-90,176 L90,176 L${60 * (1 - p)},${176 - 120 * p} L${-60 * (1 - p)},${176 - 120 * p} Z`} fill="#D9B870" />
+    <line x1={0} x2={0} y1={-6} y2={176} stroke="#D9B870" strokeWidth={3} opacity={0.8} />
+  </g>
+);
+export const Thermo: React.FC<{ x: number; y: number; level?: number }> = ({ x, y, level = 0.15 }) => (
+  <g transform={`translate(${x},${y})`}>
+    <rect x={-26} y={-260} width={52} height={300} rx={26} fill="#1E262B" stroke="#8E979B" strokeWidth={4} />
+    <circle cx={0} cy={60} r={50} fill="#5E9FD0" stroke="#8E979B" strokeWidth={4} />
+    <rect x={-12} y={30 - 270 * level} width={24} height={270 * level} fill="#5E9FD0" />
+    <text x={46} y={30 - 270 * 0.15} fontFamily="'Archivo Black'" fontSize={30} fill="#AEB4B7">0°</text>
+  </g>
+);
+export const Cake: React.FC<{ x: number; y: number; s?: number; n?: number; t?: number }> = ({ x, y, s = 1, n = 40 }) => {
+  const tt = useT();
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <rect x={-260} y={-60} width={520} height={160} rx={16} fill="#B98A62" />
+      <rect x={-260} y={-60} width={520} height={34} rx={14} fill="#F2E6D0" />
+      {Array.from({ length: n }).map((_, i) => {
+        const cx = -240 + (i % 20) * 25 + (Math.floor(i / 20) % 2) * 12, cy = -70 - Math.floor(i / 20) * 26;
+        return (
+          <g key={i}>
+            <rect x={cx - 3} y={cy - 40} width={6} height={40} fill={i % 3 ? "#F2E6D0" : C.accent} />
+            <ellipse cx={cx} cy={cy - 48 + Math.sin(tt * 12 + i) * 1.5} rx={4} ry={8} fill="#F7C46A" />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+export const Lungs: React.FC<{ x: number; y: number; s?: number; inflate?: number; danger?: number }> = ({ x, y, s = 1, inflate = 0, danger = 0 }) => {
+  const k = 1 + inflate * 0.35;
+  const col = danger > 0 ? `rgba(195,20,31,${0.4 + 0.6 * danger})` : "#C98A8A";
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <path d="M0,-150 L0,-40 M0,-40 L-50,0 M0,-40 L50,0" stroke="#C9D3D5" strokeWidth={12} strokeLinecap="round" fill="none" />
+      <g transform={`scale(${k})`}>
+        <path d="M-30,-60 C-90,-100 -170,-40 -170,60 C-170,150 -110,180 -50,160 C-30,150 -26,100 -30,-60 Z" fill={col} />
+        <path d="M30,-60 C90,-100 170,-40 170,60 C170,150 110,180 50,160 C30,150 26,100 30,-60 Z" fill={col} />
+      </g>
+    </g>
+  );
+};
+export const TankGauge: React.FC<{ x: number; y: number; v: number; r?: number }> = ({ x, y, v, r = 110 }) => {
+  const a = Math.PI * (1.25 - 1.5 * v);
+  return (
+    <g>
+      <circle cx={x} cy={y} r={r} fill="#10181D" stroke="#8E979B" strokeWidth={6} />
+      <path d={`M${x + r * 0.78 * Math.cos(Math.PI * 1.25)},${y - r * 0.78 * Math.sin(Math.PI * 1.25)} A${r * 0.78},${r * 0.78} 0 0 1 ${x + r * 0.78 * Math.cos(Math.PI * 0.95)},${y - r * 0.78 * Math.sin(Math.PI * 0.95)}`} stroke={C.accent} strokeWidth={10} fill="none" />
+      <line x1={x} y1={y} x2={x + r * 0.7 * Math.cos(a)} y2={y - r * 0.7 * Math.sin(a)} stroke={C.white} strokeWidth={6} strokeLinecap="round" />
+      <circle cx={x} cy={y} r={10} fill={C.white} />
+    </g>
+  );
+};
+export const Regulator: React.FC<{ x: number; y: number; s?: number; ice?: number }> = ({ x, y, s = 1, ice = 0 }) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <rect x={-70} y={-50} width={140} height={100} rx={40} fill="#3A464E" />
+    <rect x={-20} y={-120} width={40} height={80} rx={10} fill="#2A3035" />
+    <circle cx={0} cy={0} r={30} fill="#1A2025" />
+    {ice > 0 && Array.from({ length: 10 }).map((_, i) => {
+      const a = (i / 10) * Math.PI * 2;
+      return <path key={i} d={`M${Math.cos(a) * 50},${Math.sin(a) * 40} l${Math.cos(a) * 30 * ice},${Math.sin(a) * 30 * ice}`} stroke="#DDF2FA" strokeWidth={6} strokeLinecap="round" opacity={ice} />;
+    })}
+    {ice > 0 && <rect x={-70} y={-50} width={140} height={100} rx={40} fill="#DDF2FA" opacity={0.35 * ice} />}
+  </g>
+);

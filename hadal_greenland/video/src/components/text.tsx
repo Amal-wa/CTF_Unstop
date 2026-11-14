@@ -73,7 +73,7 @@ export const Label: React.FC<{
         color: col,
         whiteSpace: "pre",
         maxWidth,
-        textShadow: shadow ? "0 2px 12px rgba(0,0,0,0.55)" : "none",
+        textShadow: shadow ? "0 2px 14px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.75)" : "none",
       }}
     >
       <span style={{ position: "relative", display: "inline-block" }}>
@@ -290,8 +290,8 @@ export const ListBuilder: React.FC<{
 }> = ({ title, items, appear, active = -1, struck = [], checked, x = 960, y = 330, scale = 1 }) => {
   const t = useT();
   return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,0) scale(${scale})`, transformOrigin: "50% 0", width: 760 }}>
-      <div style={{ textAlign: "center", fontFamily: FONT.head, fontSize: 44, letterSpacing: "0.05em", color: C.white, marginBottom: 34 }}>{title}</div>
+    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,0) scale(${scale})`, transformOrigin: "50% 0", width: 900 }}>
+      <div style={{ textAlign: "center", fontFamily: FONT.head, fontWeight: 900, fontSize: 48, letterSpacing: 0, direction: "rtl", color: C.white, marginBottom: 34 }}>{title}</div>
       {items.map((it, i) => {
         if (t < appear[i]) return <div key={i} style={{ height: 78 }} />;
         const s = struck.find((q) => q.i === i && t >= q.t0);
@@ -314,14 +314,16 @@ export const ListBuilder: React.FC<{
               borderRadius: 8,
               opacity: prog(t, appear[i], 0.15),
               fontFamily: FONT.head,
-              fontSize: 36,
-              letterSpacing: "0.04em",
+              fontWeight: 900,
+              direction: "rtl",
+              fontSize: 40,
+              letterSpacing: 0,
               color: s ? `rgba(238,234,224,${1 - 0.55 * sp})` : C.white,
             }}
           >
             <span style={{ position: "relative" }}>
-              {`${i + 1}. ${it}`}
-              {s && <span style={{ position: "absolute", left: -6, top: "52%", height: 5, width: `calc((100% + 12px) * ${sp})`, background: col }} />}
+              <span style={{ direction: "ltr", display: "inline-block", marginLeft: 18, color: C.accent }}>{`${i + 1}.`}</span>{it}
+              {s && <span style={{ position: "absolute", right: -6, top: "55%", height: 6, width: `calc((100% + 12px) * ${sp})`, background: col }} />}
             </span>
             {ck && (
               <div style={{ marginLeft: "auto", transform: `scale(${0.9 + 0.1 * prog(t, checked!.t0, 0.15)})` }}>
