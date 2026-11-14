@@ -243,12 +243,23 @@ export const S61: React.FC = () => {
   const { t, at, dur } = useScene();
   return (
     <AbsoluteFill>
-      <BoardCam anchors={[at("أڨل"), at("انولد"), at("والدولة"), at("العربي")]} dur={dur}>
+      <BoardCam anchors={[at("أڨل"), at("انولد"), at("والدولة"), at("العربي")]} dur={dur} step={0.07}>
         <Board>
           <Timeline x1={300} x2={1620} y={700} from={1500} to={2026} ticks={[1500, 1600, 1700, 1800, 1900, 2026]} t0={0.2}
             band={{ a: 1517, b: 1918, label: "الدولة العثمانية", t0: at("والدولة") - 0.1 }}
             marks={[{ year: 1744, label: "وُلد (أقل تقدير)", t0: at("انولد") - 0.1, hi: true }, { year: 2016, label: "الدراسة", t0: at("أڨل") }]} />
           <T x={960} y={330} size={40} color="#AEB4B7" opacity={prog(t, at("أڨل") - 0.2, 0.2)}>أقل رقم: 272 سنة</T>
+          {t > at("انولد") - 0.1 && (() => {
+            const X = (y: number) => 300 + ((y - 1500) / 526) * 1320;
+            const q = prog(t, at("انولد") - 0.1, dur - at("انولد"), (x) => x);
+            const sx = X(1744) + (X(2016) - X(1744)) * q;
+            return (
+              <g>
+                <line x1={X(1744)} x2={sx} y1={500} y2={500} stroke={C.accent} strokeWidth={6} strokeLinecap="round" />
+                <GreenlandShark x={sx + 40} y={490} s={0.2} id="s61" parasite={false} />
+              </g>
+            );
+          })()}
         </Board>
       </BoardCam>
       <Label text={"وُلد في زمن {العثمانيين}"} t0={at("العثمانية") - 0.1} pos="bottom" />

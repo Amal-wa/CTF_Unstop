@@ -219,6 +219,19 @@ export const S77: React.FC = () => {
 
 // ------------------------------------------------------------------ S78–S86 — the three famous tips (list with strike-throughs)
 const TIPS = ["اضربه على أنفه", "تظاهر أنك ميت", "اسبح للسطح بأقصى سرعة"];
+/** living backdrop behind the tips list: a diver and the shark circling, dimmed */
+const TipsBG: React.FC = () => {
+  const { t, start } = useScene();
+  const T0 = start + t; // continuous across scenes
+  const ang = T0 * 0.45;
+  return (
+    <Deep dim={0.55} rays>
+      <Diver x={960} y={560} s={0.6} kick={0.4} opacity={0.5} />
+      <GreenlandShark x={960 + Math.cos(ang) * 700} y={600 + Math.sin(ang) * 160} s={0.6} flip={Math.sin(ang) > 0} id="tips" opacity={0.45} parasite={false} />
+      <Bubbles x={1080} y={520} n={6} />
+    </Deep>
+  );
+};
 const TipList: React.FC<{ appear: number[]; active?: number; struck?: number[]; y?: number }> = ({ appear, active = -1, struck = [], y = 300 }) => (
   <ListBuilder title="3 نصائح مشهورة" items={TIPS} appear={appear} active={active} struck={struck.map((i) => ({ i, t0: -1 }))} y={y} scale={1.1} />
 );
@@ -226,8 +239,8 @@ export const S78: React.FC = () => {
   const { at, dur } = useScene();
   return (
     <AbsoluteFill>
-      <BoardCam anchors={[at("اضربه"), at("تظاهر"), at("اسبح")]} dur={dur} step={0.03}>
-        <Board />
+      <BoardCam anchors={[at("اضربه"), at("تظاهر"), at("اسبح")]} dur={dur} step={0.08}>
+        <TipsBG />
       </BoardCam>
       <TipList appear={[at("اضربه") - 0.1, at("تظاهر") - 0.1, at("اسبح") - 0.1]} />
       <Caption text="للنجاة من القروش" t0={at("للنجاة") - 0.1} x={960} y={250} size={30} />
@@ -238,7 +251,7 @@ export const S79: React.FC = () => {
   const { t, at, dur } = useScene();
   return (
     <AbsoluteFill>
-      <BoardCam anchors={[at("الحين")]} dur={dur} step={0.03}><Board /></BoardCam>
+      <BoardCam anchors={[at("الحين")]} dur={dur} step={0.08}><TipsBG /></BoardCam>
       <TipList appear={[0, 0, 0]} active={Math.floor(t * 3.2) % 3} />
       <Label text={"اختر {الآن}"} t0={at("اختار") - 0.1} pos="bottom" />
     </AbsoluteFill>
@@ -248,7 +261,7 @@ export const S80: React.FC = () => {
   const { at, dur } = useScene();
   return (
     <AbsoluteFill>
-      <BoardCam anchors={[at("اضربه")]} dur={dur} step={0.03}><Board /></BoardCam>
+      <BoardCam anchors={[at("اضربه")]} dur={dur} step={0.08}><TipsBG /></BoardCam>
       <TipList appear={[0, 0, 0]} active={0} />
       <Label text={"النصيحة {الأولى}"} t0={at("الأولى") - 0.1} pos="bottom" />
     </AbsoluteFill>
@@ -292,7 +305,7 @@ export const S82: React.FC = () => {
   const { t, at, dur } = useScene();
   return (
     <AbsoluteFill>
-      <BoardCam anchors={[at("سبب")]} dur={dur} step={0.03}><Board /></BoardCam>
+      <BoardCam anchors={[at("سبب")]} dur={dur} step={0.08}><TipsBG /></BoardCam>
       <ListBuilder title="3 نصائح مشهورة" items={TIPS} appear={[0, 0, 0]} struck={[{ i: 0, t0: at("بتعطيه") - 0.1 }]} y={300} scale={1.1} />
       <Label text={"تعطيه {سبباً}"} t0={at("بتعطيه") - 0.1} pos="bottom" />
     </AbsoluteFill>
@@ -302,7 +315,7 @@ export const S83: React.FC = () => {
   const { at, dur } = useScene();
   return (
     <AbsoluteFill>
-      <BoardCam anchors={[at("تظاهر")]} dur={dur} step={0.03}><Board /></BoardCam>
+      <BoardCam anchors={[at("تظاهر")]} dur={dur} step={0.08}><TipsBG /></BoardCam>
       <TipList appear={[0, 0, 0]} active={1} struck={[0]} />
       <Label text={"النصيحة {الثانية}"} t0={at("الثانية") - 0.1} pos="bottom" />
     </AbsoluteFill>
@@ -350,7 +363,7 @@ export const S86: React.FC = () => {
   const { at, dur } = useScene();
   return (
     <AbsoluteFill>
-      <BoardCam anchors={[at("اسبح")]} dur={dur} step={0.03}><Board /></BoardCam>
+      <BoardCam anchors={[at("اسبح")]} dur={dur} step={0.08}><TipsBG /></BoardCam>
       <TipList appear={[0, 0, 0]} active={2} struck={[0, 1]} />
       <Label text={"النصيحة {الثالثة}"} t0={at("الثالثة") - 0.1} pos="bottom" />
     </AbsoluteFill>

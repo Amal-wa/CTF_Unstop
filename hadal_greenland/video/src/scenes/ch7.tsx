@@ -93,10 +93,10 @@ export const S94: React.FC = () => {
   const a = [at("يتحول"), at("مصباح")];
   return (
     <AbsoluteFill>
-      <BoardCam anchors={a} dur={dur}>
+      <BoardCam anchors={a} dur={dur} step={0.09}>
         <Board>
           <g opacity={prog(t, 0.1, 0.2)}>
-            <GreenlandShark x={1400} y={520} s={0.42} flip id="s94" />
+            <GreenlandShark x={1400 - t * 12} y={520} s={0.42} flip id="s94" />
             <T x={1400} y={680} size={34} color="#AEB4B7">عاش قرنين أو ثلاثة</T>
           </g>
           <path d="M1170,520 L1080,520" stroke={C.white} strokeWidth={6} opacity={prog(t, at("يتحول") - 0.2, 0.2)} markerEnd="" />
@@ -119,6 +119,12 @@ export const S95: React.FC = () => {
     <AbsoluteFill>
       <BoardCam anchors={[at("ڨاصد"), n0, net, at("أسماك")]} dur={dur} cy={540}>
         <Board>
+          {t < n0 + 0.3 && (
+            <g opacity={1 - prog(t, n0, 0.3)}>
+              {[0, 1, 2, 3, 4].map((i) => <Hook key={i} x={420 + i * 270} y={range(t, [0, n0], [200, 560 + (i % 2) * 80])} s={0.8} line={700} />)}
+              <GreenlandShark x={range(t, [0, n0], [1600, 1100])} y={760} s={0.7} flip id="s95" />
+            </g>
+          )}
           {t > n0 && (
             <g transform="translate(470,330)">
               <IconArray n={35} cols={7} x={0} y={0} dx={150} dy={90} t0={n0} fill={1.6} render={() => <MiniShark color={C.accent} />} />
@@ -165,6 +171,15 @@ export const S97: React.FC = () => {
     <AbsoluteFill>
       <BoardCam anchors={[p0, at("عايشة"), at("ساعات")]} dur={dur}>
         <Board>
+          {t < p0 + 0.3 && (
+            <g opacity={1 - prog(t, p0, 0.3)} transform={`translate(${range(t, [0, p0], [300, -200])},0)`}>
+              <path d="M300,300 L1500,380 L1500,820 L300,880 Z" fill="rgba(185,194,198,0.06)" />
+              <NetMesh x={300} y={300} w={1200} h={580} opacity={0.4} />
+              {[0, 1, 2].map((i) => <GreenlandShark key={i} x={700 + i * 260} y={500 + i * 110} s={0.35} rot={i * 8 - 8} id={`s97n${i}`} still parasite={false} />)}
+              <line x1={1500} y1={380} x2={1900} y2={200} stroke="#B9C2C6" strokeWidth={3} />
+              <line x1={1500} y1={820} x2={1900} y2={200} stroke="#B9C2C6" strokeWidth={3} />
+            </g>
+          )}
           {t > p0 && (
             <g transform="translate(540,400)">
               <IconArray n={20} cols={10} x={0} y={0} dx={94} dy={150} t0={p0} fill={0.8}
