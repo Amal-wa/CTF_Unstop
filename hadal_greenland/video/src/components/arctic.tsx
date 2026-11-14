@@ -174,7 +174,7 @@ export const NightSky: React.FC<{ h: number; moon?: { x: number; y: number }; au
       })}
       {aurora > 0 && (
         <path d={`M-50,${h * 0.35} C400,${h * 0.15 + Math.sin(t * 0.3) * 20} 900,${h * 0.45} 1300,${h * 0.22 + Math.cos(t * 0.25) * 20} S1900,${h * 0.3} 2000,${h * 0.2}`}
-          stroke={C.hud} strokeWidth={70} fill="none" opacity={0.08 * aurora} style={{ filter: "blur(18px)" }} />
+          stroke="#7FA9A4" strokeWidth={70} fill="none" opacity={0.07 * aurora} style={{ filter: "blur(18px)" }} />
       )}
       {moon && (
         <g>

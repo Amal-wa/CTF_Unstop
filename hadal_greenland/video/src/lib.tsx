@@ -22,9 +22,9 @@ export const C = {
   belly: "#8C9195",
   white: "#EEEAE0",
   grey: "#8A8D8A",
-  accent: "#20F0EC",
-  hud: "#31D4CD",
-  hudBg: "#00080A",
+  accent: "#C3141F", // user request (video #3): dark red replaces the cyan accent
+  hud: "#A3161E",
+  hudBg: "#0A0203",
   box: "rgba(6,20,28,0.78)",
   bubble: "rgba(27,32,38,0.88)",
   dash: "#636D73",

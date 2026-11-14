@@ -162,7 +162,7 @@ export const S04: React.FC = () => {
         </ArcticWorld>
       </BeatCam>
       <Svg>
-        <HeartLine t0={at("وڨلبك")} x={960} y={150} />
+        <HeartLine t0={at("وڨلبك")} x={520} y={150} w={460} />
       </Svg>
       <Label text={"تطفو {بلا حركة}"} t0={at("تتحرك")} t1={at("وڨلبك") - 0.15} pos="bottom" />
       <Label text={"النبض: {بطيء}"} t0={at("يدڨ")} t1={at("هنا") - 0.15} pos="bottom" />

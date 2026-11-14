@@ -195,7 +195,7 @@ export const ClaimRows: React.FC<{ rows: { text: string; t0: number; accent?: bo
               height: 106,
               transform: `translateY(${(1 - p) * 10}px)`,
               opacity: p,
-              background: r.accent ? "rgba(32,240,236,0.10)" : C.box,
+              background: r.accent ? "rgba(195,20,31,0.14)" : C.box,
               borderRadius: "0 10px 10px 0",
               display: "flex",
               direction: "rtl",
@@ -298,7 +298,7 @@ export const ListBuilder: React.FC<{
         const ck = checked && checked.i === i && t >= checked.t0;
         const act = active === i;
         const sp = s ? prog(t, s.t0, 0.22) : 0;
-        const col = s ? (s.dim ? "rgba(49,212,205,0.55)" : C.accent) : C.accent;
+        const col = s ? (s.dim ? "rgba(163,22,30,0.55)" : C.accent) : C.accent;
         return (
           <div
             key={i}
@@ -310,7 +310,7 @@ export const ListBuilder: React.FC<{
               alignItems: "center",
               padding: "0 24px",
               border: act || ck ? `3px solid ${C.accent}` : "3px solid transparent",
-              background: act || ck ? "rgba(32,240,236,0.10)" : "transparent",
+              background: act || ck ? "rgba(195,20,31,0.14)" : "transparent",
               borderRadius: 8,
               opacity: prog(t, appear[i], 0.15),
               fontFamily: FONT.head,
