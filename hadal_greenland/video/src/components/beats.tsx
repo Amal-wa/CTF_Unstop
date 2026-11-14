@@ -36,8 +36,8 @@ export const beatIndex = (beats: number[], t: number) => {
 /** frames are per beat; with bySeg, frames are per anchor (scene start + each trigger word) and inserted beats get an automatic reframe.
  *  strong = alternate wide / close-up so every beat reads as a visible change even in dark or low-contrast scenes.
  *  Reframes are eased camera moves (≈0.7 s, user fix #4), not instant jumps, and only ever move IN within a scene (user fix #5). */
-export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: Frame[]; push?: number; bySeg?: boolean; strong?: boolean; move?: number }>> = ({
-  beats, frames, push = 0.05, bySeg, strong, move = 0.7, children,
+export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: Frame[]; push?: number; bySeg?: boolean; strong?: boolean; move?: number; subZ?: number; subDx?: number }>> = ({
+  beats, frames, push = 0.05, bySeg, strong, move = 0.7, subZ = 1.2, subDx = 60, children,
 }) => {
   const t = useT();
   // raw framing for beat i (per anchor with bySeg; strong = progressive push-in for low-contrast scenes)
@@ -46,7 +46,7 @@ export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: F
     if (bySeg && beats.seg && beats.sub) {
       const a = frames[Math.min(beats.seg[i], frames.length - 1)];
       const k = beats.sub[i];
-      f = k === 0 ? a : { z: a.z * 1.2, x: a.x + (k % 2 ? 60 : -60), y: a.y + 25 };
+      f = k === 0 ? a : { z: a.z * Math.pow(subZ, k), x: a.x + (k % 2 ? subDx : -subDx), y: a.y + 25 * (subZ > 1.1 ? 1 : 0.4) };
     }
     if (strong) f = { z: i === 0 ? 1 : Math.min(1.85, 1 + 0.3 * i), x: f.x === 960 && f.y === 540 ? 960 + (i % 2 ? -200 : 200) : f.x, y: f.y };
     return f;
@@ -81,3 +81,15 @@ export const BeatCam: React.FC<React.PropsWithChildren<{ beats: Beats; frames: F
   );
 };
 
+
+/** gentle camera for data boards: progressive small push-ins + side pans; content should stay inside x 260–1660, y 150–900 */
+export const BoardCam: React.FC<React.PropsWithChildren<{ anchors: number[]; dur: number; cx?: number; cy?: number; step?: number }>> = ({ anchors, dur, cx = 960, cy = 520, step = 0.05, children }) => {
+  const b = beatTimes(anchors, dur);
+  const n = anchors.length + 1;
+  const frames = Array.from({ length: n }).map((_, i) => ({ z: Math.min(1.3, 1 + step * i), x: cx + (i === 0 ? 0 : i % 2 ? 50 : -50), y: cy }));
+  return (
+    <BeatCam bySeg beats={b} frames={frames} subZ={1.03} subDx={40} push={0.03}>
+      {children}
+    </BeatCam>
+  );
+};

@@ -49,7 +49,7 @@ export const HUDBrackets: React.FC<{ x: number; y: number; w: number; h: number;
       <path d={`M${X0},${Y1 - L} L${X0},${Y1} L${X0 + L},${Y1}`} />
       <path d={`M${X1 - L},${Y1} L${X1},${Y1} L${X1},${Y1 - L}`} />
       {tag && (
-        <text x={(X0 + X1) / 2} y={Y0 - 16} textAnchor="middle" stroke="none" fill={color} fontFamily={FONT.cap} fontWeight={700} fontSize={24} letterSpacing="0.12em">
+        <text x={(X0 + X1) / 2} y={Y0 - 16} textAnchor="middle" stroke="none" fill={color} fontFamily={FONT.cap} fontWeight={700} fontSize={30} letterSpacing="0">
           {tag}
         </text>
       )}
@@ -63,7 +63,7 @@ export const Readout: React.FC<{ label: string; t0: number; x?: number; y?: numb
   if (t < t0) return null;
   const s = Math.floor(t - t0);
   return (
-    <text x={x} y={y} textAnchor="end" fontFamily={FONT.cap} fontWeight={600} fontSize={30} fill={C.hud} fillOpacity={0.65} letterSpacing="0.06em">
+    <text x={x} y={y} textAnchor="end" fontFamily={FONT.cap} fontWeight={600} fontSize={32} fill={C.hud} fillOpacity={0.8} letterSpacing="0">
       {label}
       {clock ? `: 00:${String(s).padStart(2, "0")}` : ""}
     </text>

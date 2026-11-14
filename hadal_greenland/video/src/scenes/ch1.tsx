@@ -25,9 +25,9 @@ const HoleLight: React.FC<{ x?: number; y?: number; o?: number }> = ({ x = HX, y
   </g>
 );
 
-export const ArcticWorld: React.FC<React.PropsWithChildren<{ moon?: boolean; aurora?: number; dark?: number; light?: number }>> = ({ children, moon = true, aurora = 1, dark = 0, light = 1 }) => (
+export const ArcticWorld: React.FC<React.PropsWithChildren<{ moon?: boolean; aurora?: number; dark?: number; light?: number; sky?: [string, string] }>> = ({ children, moon = true, aurora = 1, dark = 0, light = 1, sky = SKY }) => (
   <>
-    <Water kind="deep" surfaceY={Y1} sky={SKY}>
+    <Water kind="deep" surfaceY={Y1} sky={sky}>
       <NightSky h={Y0} moon={moon ? { x: 470, y: 120 } : undefined} aurora={aurora} />
     </Water>
     <Svg>
@@ -40,8 +40,8 @@ export const ArcticWorld: React.FC<React.PropsWithChildren<{ moon?: boolean; aur
 );
 
 /** the sleeping seal (YOU) hanging vertically under the hole, nose at the water line */
-const SEAL_Y = Y1 + 205;
-const SleepingSeal: React.FC<{ you?: number; x?: number; bob?: number }> = ({ you = 0, x = HX, bob = 1 }) => {
+export const SEAL_Y = Y1 + 205;
+export const SleepingSeal: React.FC<{ you?: number; x?: number; bob?: number }> = ({ you = 0, x = HX, bob = 1 }) => {
   const { t } = useScene();
   return <Seal x={x} y={SEAL_Y + Math.sin(t * 0.9) * 4 * bob} s={1} rot={-90} you={you} id="sl" />;
 };

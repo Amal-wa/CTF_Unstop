@@ -1,1 +1,6 @@
-{}
+{
+  "ice_svalbard": { "file": "mixkit_8063.mp4", "trimStart": 1 },
+  "ice_floes": { "file": "mixkit_8110.mp4", "trimStart": 2 },
+  "ice_now": { "file": "mixkit_26939.mp4", "trimStart": 1 },
+  "iceland": { "file": "mixkit_25245.mp4", "trimStart": 1 }
+}

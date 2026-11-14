@@ -20,7 +20,7 @@ export const Ruler: React.FC<{ x1: number; x2: number; y: number; t0: number; la
         </>
       )}
       {label && (
-        <text x={cx} y={y + 58} textAnchor="middle" fontFamily={FONT.head} fontSize={44} letterSpacing="0.04em" fill={C.white} opacity={prog(t, t0 + 0.25, 0.2)}>
+        <text x={cx} y={y + 58} textAnchor="middle" fontFamily={FONT.head} fontSize={44} fill={C.white} opacity={prog(t, t0 + 0.25, 0.2)}>
           {label}
         </text>
       )}
