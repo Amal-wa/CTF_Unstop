@@ -95,8 +95,7 @@ def track_C(n):  # history: warm low pad + slow soft piano, barely-there crackle
     t = np.arange(n) / SR
     x = 0.8 * soft_pad(t, [45, 52, 57, 60], lpf=550, swell=22, seed=5)
     x += sparse_notes(n, [57, 60, 62, 64, 69], gap=(3.2, 5.0), vel=0.3, seed=6)
-    crackle = np.zeros(n); idx = rng.integers(0, n, int(n / SR * 6)); crackle[idx] = rng.standard_normal(len(idx)) * 0.15
-    x += hp(crackle, 2500) * 0.25
+    # no crackle layer (video #3: the user asked for a perfectly clean background)
     return lp(reverb(x, 3.0, 0.4, 4), 2200)
 
 def track_D(n):  # reflection: warm open D major add9 pad + soft high notes
@@ -108,7 +107,10 @@ def track_D(n):  # reflection: warm open D major add9 pad + soft high notes
 # which track per scene (cold open = calm suspense; chapters assigned as the video is built)
 def which(sid):
     k = int(sid[1:])
-    return "A"
+    if 17 <= k <= 26 or 41 <= k <= 68: return "B"   # curious science chapters
+    if 91 <= k <= 105: return "C"                    # history / humans
+    if k >= 114: return "D"                          # reflection ending
+    return "A"                                       # tension: cold open, hunt, survival, mysteries
 
 # ---------------------------------------------------------------- word triggers (mirrors lib.tsx, Arabic)
 DIAC = re.compile(r"[\u064B-\u0652\u0670\u0640]")
@@ -242,6 +244,90 @@ cue(at("S04", "وڨلبك") + 0.2, "heartbeat", -2, False)             # slow he
 cue(at("S05", "صحيح"), "tick")                                    # stamp
 cue(st("S05") + 0.4, "swish", 0, False)                           # the seal darts around
 cue(at("S06", "شي") + 0.05, "thud", -2)                           # something in the dark (eye glint)
+cue(at("S09", "بالك"), "paper", 0, False)                         # pinned card
+# --- Intro
+cue(st("S10") - 0.3, "whoosh", 0, False)
+cue(at("S10", "ينط") + 0.3, "splash", 0, False)                   # great white breach
+cue(at("S10", "الماكو"), "swish", 0, False)                       # mako streak
+cue(at("S13", "الكهربا"), "tick")
+cue(at("S14", "فقمات"), "sonar", -3)                              # x-ray lock
+cue(at("S15", "غرينلاند"), "thud", -2)                            # title reveal
+# --- Size & speed
+cue(st("S17") - 0.3, "whoosh", 0, False)
+for w in ["ثلاثة", "رجال", "ممددين"]: cue(at("S17", w), "tick", -4)
+cue(at("S18", "أثڨل") + 0.2, "thud", -3)                          # seesaw drops
+cue(at("S22", "أجهزة"), "sonar", -3)                              # tags
+cue(at("S22", "جزر"), "tick")                                     # map pin
+cue(at("S23", "كيلو"), "tick")
+cue(at("S25", "أڨل"), "tick")
+# --- What does it eat / the hunt
+cue(st("S27") - 0.3, "whoosh", 0, False)
+cue(at("S28", "بطون"), "sonar", -3)
+for w in ["رنة", "حصان", "دب"]: cue(at("S29", w), "tick")
+cue(at("S30", "هالحيوانات"), "bubbles", -2, False)                # carcass sinks
+cue(at("S31", "عشا") - 0.2, "jaw", -2)
+cue(at("S32", "الفقمات"), "sonar", -4)
+cue(at("S32", "طازج"), "paper", 0, False)                         # stamp
+cue(at("S33", "تسبح"), "swish", 0, False)
+cue(at("S35", "إنت"), "heartbeat_once", 0, False)
+cue(at("S38", "فجأة"), "thud", -2)                                # the mouth opens
+cue(at("S38", "ينسحب"), "rush", 0, False)                         # suction
+cue(at("S39", "فرضية"), "paper", 0, False)
+cue(at("S40", "تدري"), "thud", -5)
+# --- Senses
+cue(st("S41") - 0.3, "whoosh", 0, False)
+cue(at("S43", "يحس"), "sonar", -4)
+cue(at("S45", "إيجار"), "paper", 0, False)
+cue(at("S47", "سليمة"), "tick")
+cue(at("S49", "علامات"), "tick")
+for w in ["يشمك", "ويحس", "ويشوفك"]: cue(at("S50", w), "tick", -4)
+# --- Age & genome
+cue(st("S52") - 0.3, "whoosh", 0, False)
+cue(at("S52", "عمره"), "thud", -3)
+cue(at("S54", "عدسة"), "tick")
+cue(at("S55", "بالكربون"), "sonar", -4)
+cue(at("S56", "التجارب"), "thud", -6)
+cue(at("S58", "عمره") + 1.6, "tick")                              # counter lands on 390
+cue(at("S60", "أعلى"), "strike", 0, False)
+cue(at("S61", "انولد"), "tick")
+cue(at("S66", "ستة"), "tick")
+cue(at("S67", "فريڨ"), "tick", -3)
+cue(at("S68", "أدلة"), "tick", -3)
+# --- Humans & survival
+cue(st("S69") - 0.3, "whoosh", 0, False)
+cue(at("S70", "مؤكد"), "thud", -2)
+cue(at("S71", "رواية"), "paper", 0, False)
+cue(at("S72", "تأكد"), "paper", 0, False)
+cue(at("S74", "سانت"), "tick")
+cue(at("S76", "هجوم"), "tick", -3)
+cue(st("S77") - 0.3, "whoosh", 0, False)
+cue(at("S77", "غواص"), "bubbles", -2, False)
+for w in ["اضربه", "تظاهر", "اسبح"]: cue(at("S78", w), "tick")
+cue(at("S81", "الضربة"), "bump", 0)                               # the punch
+cue(at("S82", "بتعطيه"), "strike", 0, False)
+cue(at("S84", "جسم"), "heartbeat", -3, False)
+cue(at("S85", "تتظاهر", 2), "strike", -2, False)
+cue(at("S87", "طلعت"), "bubbles", -2, False)
+cue(at("S88", "يلحڨهم"), "strike", -2, False)
+for w in ["واجهه", "زميلك", "وراڨبه", "واطلع"]: cue(at("S89", w), "tick", -3)
+cue(at("S90", "اطلع") + 0.3, "splash_small", 0, False)
+# --- The real danger: us
+cue(st("S91") - 0.3, "whoosh", 0, False)
+cue(at("S92", "مو"), "strike", 0, False)
+cue(at("S92", "إحنا"), "thud", -2)
+cue(at("S95", "ثلاثة"), "tick")
+cue(at("S97", "خمسة"), "tick")
+cue(at("S99", "معرض"), "tick", -2); cue(at("S99", "انمنع"), "tick", -2)
+cue(at("S101", "ينرمي") + 0.9, "splash", -2, False)              # thrown overboard
+cue(at("S102", "سام"), "thud", -5)
+cue(at("S105", "مرة"), "tick")
+# --- Still unknown / ending
+cue(st("S106") - 0.3, "whoosh", 0, False)
+cue(at("S107", "عشرة"), "tick")
+cue(at("S108", "بيليز"), "sonar", -4)
+cue(st("S111") - 0.3, "whoosh", -4, False)
+cue(at("S112", "حق"), "paper", 0, False)
+cue(at("S113", "تدري"), "thud", -5)
 MUSIC_DIPS = []
 # ---------------------------------------------------------------- build
 voice, vsr = sf.read(VOICE)
