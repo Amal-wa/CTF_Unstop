@@ -249,6 +249,19 @@ export const S61: React.FC = () => {
             band={{ a: 1517, b: 1918, label: "الدولة العثمانية", t0: at("والدولة") - 0.1 }}
             marks={[{ year: 1744, label: "وُلد (أقل تقدير)", t0: at("انولد") - 0.1, hi: true }, { year: 2016, label: "الدراسة", t0: at("أڨل") }]} />
           <T x={960} y={330} size={40} color="#AEB4B7" opacity={prog(t, at("أڨل") - 0.2, 0.2)}>أقل رقم: 272 سنة</T>
+          {t < at("انولد") && (() => {
+            const X = (y: number) => 300 + ((y - 1500) / 526) * 1320;
+            const q = prog(t, 0.3, at("انولد") - 0.4, easeInOut);
+            const yr = Math.round(2016 - 272 * q);
+            const mx = X(2016) - (X(2016) - X(1744)) * q;
+            return (
+              <g>
+                <line x1={X(2016)} x2={mx} y1={640} y2={640} stroke={C.accent} strokeWidth={5} strokeDasharray="12 10" />
+                <circle cx={mx} cy={640} r={12} fill={C.accent} />
+                <text x={mx} y={600} textAnchor="middle" fontFamily={FONT.latin} fontSize={40} fill={C.white}>{yr}</text>
+              </g>
+            );
+          })()}
           {t > at("انولد") - 0.1 && (() => {
             const X = (y: number) => 300 + ((y - 1500) / 526) * 1320;
             const q = prog(t, at("انولد") - 0.1, dur - at("انولد"), (x) => x);
