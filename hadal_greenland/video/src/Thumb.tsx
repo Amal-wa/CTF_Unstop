@@ -1,12 +1,12 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { BullShark } from "./components/creatures";
+import { GreenlandShark } from "./components/arctic";
 
-/** Grey-scale shark layer for the engraved thumbnail (tools/thumbnail.py adds the engraving). */
+/** Grey-scale Greenland-shark layer for the engraved thumbnail (tools/thumbnail.py adds the engraving). Rising toward the surface, facing left. */
 export const ThumbShark: React.FC = () => (
   <AbsoluteFill style={{ background: "transparent" }}>
     <svg width={1280} height={720} viewBox="0 0 1280 720">
-      <BullShark x={560} y={560} s={1.12} rot={-22} id="th" color="#8E8E8E" belly="#E2E2E2" swim={0} />
+      <GreenlandShark x={720} y={500} s={1.15} rot={16} flip id="th" color="#8E8E8E" belly="#D2D2D2" swim={0} still parasite />
     </svg>
   </AbsoluteFill>
 );
